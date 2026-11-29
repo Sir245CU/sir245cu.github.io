@@ -1,11 +1,11 @@
-"""Prove della web 6.26.0: logo con la R maiuscola nelle pagine d'accesso e nell'area riservata, riga e avviso sui browser."""
+"""Prove della web 6.26.0 (aggiornata alla 1.9.0: logo con la Я): logo nelle pagine d'accesso e nell'area riservata, riga e avviso sui browser."""
 import asyncio, sys, json, time
 from playwright.async_api import async_playwright
 URL = sys.argv[1]; SHOT = sys.argv[2] if len(sys.argv) > 2 else None
 OK = []
 def chk(n, c, x=''):
     OK.append(bool(c)); print(('  ok  ' if c else '  !!  ') + n + (' — ' + str(x)[:300] if x else ''))
-RD = 'M0 0V-60H14C25-60 32-53.5 32-44S25-28 14-28H0M15-28L33 0'
+RD = 'M33 0V-60H19C8-60 1-53.5 1-44S8-28 19-28H33M18-28L0 0'   # 1.9.0: Я al posto della R
 INV = json.dumps({'c': 'ABCD-2345', 't': int(time.time() * 1000), 'a': '2026-11-20', 'ok': True})
 SPL = "(()=>{var s=document.getElementById('spl');if(s&&!s.hidden){var b=s.querySelector('[data-splic=completa]')||s.querySelector('button');b&&b.click()}})()"
 
@@ -28,7 +28,7 @@ async def main():
         c, pg, errs = await ctx(b, "try{localStorage.setItem('cu_lang','it')}catch(e){}"); ev = pg.evaluate
         await pg.goto(URL); await pg.wait_for_timeout(1500)
         g = await ev("(()=>{var w=document.querySelector('#rmGate .rmWm svg');return [!!w,w?w.outerHTML.indexOf(%r)>-1:false,w?w.getBoundingClientRect().width:0]})()" % RD)
-        chk('logo con la R maiuscola nella richiesta d’accesso', g[0] and g[1] and g[2] > 100, g)
+        chk('logo con la Я nella richiesta d’accesso', g[0] and g[1] and g[2] > 100, g)
         t = await ev("document.getElementById('rmGate').innerText")
         chk('riga sui browser', 'Funziona con Chrome, Edge, Safari, Samsung Internet e Firefox aggiornati' in t, t[-300:])
         chk('nessun avviso con un browser normale', await ev("document.getElementById('rmBrwW').hidden"))

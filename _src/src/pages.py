@@ -2,8 +2,8 @@
 GEST = 'SIR 245 Urban Mining'
 NEUTRE = False   # True con l'app 6.24.0 o successiva (Margine ok, Margine basso, In perdita, Prezzo limite)
 MERCATO = True   # borsa, cambio e notizie aggiornati da GitHub Actions (data/market.json)
-DATA = '25/11/2026'        # Informativa privacy (6.29.0: tolto «magazzino»; prima 20/11/2026)
-DATA_AVV = '25/11/2026'    # Avvertenze d'uso (6.29.0: tolti spedizioni e Filo; prima 21/11/2026, sezione Browser)
+DATA = '30/11/2026'        # Informativa privacy (6.37.0: tolto il rimando al Garante; prima 25/11/2026)
+DATA_AVV = '30/11/2026'    # Avvertenze d'uso (6.37.0: tolte «Norme da rispettare», «nei limiti consentiti dalla legge», «restano salvi…» e «si applica la legge italiana»; prima 25/11/2026)
 
 PRIVACY = [
     ('In breve', '''<p><b>Ramometro non raccoglie dati personali.</b> Non chiede nome, email o telefono, non ha account e non usa cookie di profilazione né pubblicità.</p>
@@ -41,7 +41,7 @@ PRIVACY = [
 <li>Nessun Google Analytics o strumento simile.</li>
 <li>Nessuna vendita o cessione di dati.</li>
 <li>Nessuna intelligenza artificiale nella versione web: foto e testi che usi nell’app non escono dal dispositivo.</li></ul>'''),
-    ('Diritti, modifiche e data', f'''<p>L’app non raccoglie dati che permettano di identificarti, quindi non abbiamo dati personali da mostrarti, correggere o cancellare. Quelli sul tuo dispositivo li gestisci tu; per l’indirizzo IP valgono le informative di GitHub e Google. Puoi rivolgerti al Garante per la protezione dei dati personali (<a href="https://www.garanteprivacy.it" target="_blank" rel="noopener">garanteprivacy.it</a>).</p>
+    ('Diritti, modifiche e data', f'''<p>L’app non raccoglie dati che permettano di identificarti, quindi non abbiamo dati personali da mostrarti, correggere o cancellare. Quelli sul tuo dispositivo li gestisci tu; per l’indirizzo IP valgono le informative di GitHub e Google.</p>
 <p>Se cambia il modo in cui funziona l’app, aggiorniamo questa pagina e la data. Vedi anche le <a href="avvertenze.html">Avvertenze d’uso</a>.</p>
 <p class="mut">Ultimo aggiornamento: {DATA}.</p>'''),
 ]
@@ -59,22 +59,15 @@ AVVERTENZE = [
 <p>Le stime da foto e le letture automatiche, dove presenti, possono sbagliare. Pesa il materiale con una bilancia affidabile e verifica sempre di persona.</p>'''),
     ('Prezzi e dati di mercato', '''<p>Quotazioni del rame (LME e altre borse), cambi, listini dei rottami e prezzi degli annunci vengono da <b>fonti di terzi</b>: possono essere in ritardo, incompleti o sbagliati, e cambiano di continuo. {AGG}</p>
 <p>Non sono offerte: il prezzo vero lo fa chi compra il tuo rame, al momento della consegna, secondo qualità, quantità e condizioni di mercato.</p>'''),
-    ('Norme da rispettare, a cura tua', '''<p>L’app non controlla il rispetto delle norme. In particolare:</p>
-<ul><li><b>Rifiuti.</b> Cavi e rottami di rame possono essere rifiuti. Chi li raccoglie e trasporta come attività deve essere iscritto all’Albo nazionale gestori ambientali (art. 212 d.lgs. 152/2006; per i metalli anche la categoria 4-bis) e rispettare formulari, registri e tracciabilità.</li>
-<li><b>Provenienza del materiale.</b> I furti di rame sono frequenti. Comprare materiale di provenienza illecita può costituire ricettazione (art. 648 c.p.) o acquisto di cose di sospetta provenienza (art. 712 c.p.). Verifica chi vende e da dove viene il materiale.</li>
-<li><b>Niente fuoco.</b> Bruciare i cavi per togliere la guaina è vietato e pericoloso: è il reato di combustione illecita di rifiuti (art. 256-bis d.lgs. 152/2006).</li>
-<li><b>Fisco.</b> L’app non calcola imposte, IVA né altri adempimenti. Le cessioni di rottami tra soggetti IVA seguono di regola l’inversione contabile (art. 74, commi 7 e 8, d.P.R. 633/1972). Chiedi al tuo commercialista.</li></ul>
-<p>Questo elenco non è completo e le norme cambiano: non sostituisce il parere di un professionista.</p>'''),
     ('Browser', '''<p>Ramometro funziona con Chrome, Edge, Safari, Samsung Internet e Firefox aggiornati. Con browser più vecchi può perdere colori o funzioni. Non usarla dentro il browser interno di altre app (WhatsApp, Facebook, Instagram, Telegram) né in navigazione privata: lì dati e accesso possono andare persi.</p>'''),
     ('Sicurezza', '''<p>Tagliare e spellare cavi può causare ferite: usa attrezzi adatti, guanti e occhiali. Non lavorare mai su cavi collegati alla corrente. I tempi di spellatura dell’app sono stime.</p>'''),
     ('Nessuna garanzia', '''<p>Ramometro è fornita gratuitamente, «così com’è». Può contenere errori di calcolo o di programma, può non essere sempre disponibile e può cambiare o essere interrotta in qualsiasi momento.</p>
 <p>I dati restano sul tuo dispositivo e possono andare persi, per esempio cancellando i dati del browser: fai spesso una copia su file (Menu › I miei dati › Esporta e recupera › Scarica un file).</p>'''),
-    ('Limitazione di responsabilità', f'''<p>Nei limiti consentiti dalla legge, {GEST} non risponde di perdite, mancati guadagni o altri danni, diretti o indiretti, derivanti dall’uso dell’app o dall’affidamento sui suoi risultati.</p>
-<p>Restano salvi i casi di dolo o colpa grave (art. 1229 c.c.) e i diritti che la legge riconosce ai consumatori e che non si possono escludere.</p>'''),
+    ('Limitazione di responsabilità', f'''<p>{GEST} non risponde di perdite, mancati guadagni o altri danni, diretti o indiretti, derivanti dall’uso dell’app o dall’affidamento sui suoi risultati.</p>'''),
     ('Link e marchi di terzi', '''<p>L’app contiene collegamenti a siti di annunci, listini, schede tecniche e notizie. Non siamo affiliati a questi siti e non rispondiamo dei loro contenuti. Nomi e marchi appartengono ai rispettivi titolari.</p>'''),
     ('Intelligenza artificiale', '''<p>Nella versione su claude.ai alcune funzioni usano l’AI (lettura di foto e annunci, prezzi dal web, km). Danno stime che possono essere sbagliate e consumano crediti dell’account Claude: controlla sempre il risultato. Nella versione web l’AI non c’è.</p>'''),
     ('Accesso su approvazione', '''<p>L’uso è personale e su approvazione del gestore, che può approvare le richieste a mano o in automatico e ritirare l’accesso in qualsiasi momento, senza obbligo di motivazione. I dati sul tuo dispositivo restano tuoi e si possono esportare.</p>'''),
-    ('Accettazione, modifiche e legge applicabile', f'''<p>Chiedendo l’accesso o attivando un codice d’invito dichiari di aver letto e accettato queste avvertenze. Possono cambiare: la data qui sotto indica l’ultima versione. Si applica la legge italiana.</p>
+    ('Accettazione e modifiche', f'''<p>Chiedendo l’accesso o attivando un codice d’invito dichiari di aver letto e accettato queste avvertenze. Possono cambiare: la data qui sotto indica l’ultima versione.</p>
 <p>Gestore dell’app: <b>{GEST}</b>. Vedi anche l’<a href="privacy.html">Informativa privacy</a>.</p>
 <p class="mut">Ultimo aggiornamento: {DATA_AVV}.</p>'''),
 ]

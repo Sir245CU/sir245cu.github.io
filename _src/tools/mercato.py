@@ -139,7 +139,7 @@ def main():
             ser[i] = round(sum(v) / len(v))
         elif i == len(ser) and len(ser) < 60:
             ser.append(round(sum(v) / len(v)))
-    o['hist'] = [[d, round(p)] for d, p, _ in rows[:12]]
+    o['hist'] = [[d, round(p)] for d, p, _ in rows[:30]]   # 30 giorni per il grafico «Ultimi 30 giorni» (dalla 6.38.0)
     try:
         v, fd = fx()
         o['usdPerEur'] = round(v, 4)

@@ -44,6 +44,7 @@ async def main():
         chk('l’avviso non si ripete alla riapertura', not al2)
         # 3 · Notizie e quotazioni dal file aggiornato
         await pg.evaluate("(()=>{var b=document.querySelector('[data-open=\"nw\"]');if(b)b.click()})()"); await pg.wait_for_timeout(700)
+        await pg.evaluate("(()=>{var b=document.querySelector('#nwBd [data-nwm]');if(b)b.click()})()"); await pg.wait_for_timeout(500)   # 6.42.0: le prime 5, poi «Mostra le altre»
         nw = await pg.evaluate("(()=>{var e=document.getElementById('nwBd');return e?e.innerText:''})()")
         chk('notizie aggiornate (MINING.COM) e timbro dell’aggiornamento', mk['news'][0]['t'][:30] in nw and 'Aggiornamento automatico' in nw, nw[:300])
         await pg.evaluate("(()=>{var x=document.querySelector('#nwOv .imx,#nwX');if(x)x.click();else document.getElementById('nwOv').hidden=true})()"); await pg.wait_for_timeout(200)

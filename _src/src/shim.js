@@ -544,7 +544,7 @@
   }
 
   /* ---------- 11 · funzioni che usano l'AI: etichetta «solo su claude.ai» ---------- */
-  var AISEL = '#srBtn,#sqGo,#fsOpen,#vvKm,[data-dlkm],#imLnkGo,#imVoice,#imImgT,#rfGo';
+  var AISEL = '#srBtn,#sqGo,#fsOpen,#vvKm,[data-dlkm],#imLnkGo,#imVoice,#imImgT,#imCabT,#rfGo';   // 1.11.1: anche «Scritta sul cavo»
   function aiMark() {
     var L = D.querySelectorAll(AISEL), t = TT('solo su claude.ai');
     for (var i = 0; i < L.length; i++) if (L[i].getAttribute('data-rmai') !== t) { L[i].setAttribute('data-rmai', t); L[i].classList.add('rmAiB'); }

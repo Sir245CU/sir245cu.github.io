@@ -70,6 +70,35 @@ for old, new in [
 ]:
     s = s.replace(old, new)
 
+# 4b · 1.11.1 (6.42.2): immagini e PDF scansionati in Importa i cavi. Nella web l'AI non c'è: messaggio chiaro
+# (prima restava quello di claude.ai con «sample»), con Aiuto, Guida e nota «Formati e colonne accettati» allineati.
+NOSAM_W = 'Nella versione web non c’è l’AI, quindi immagini e PDF scansionati non si leggono. Usa un file CSV, Excel o un PDF con testo, oppure copia il testo dallo screenshot e tocca «Incolla». Le immagini si leggono nella versione su claude.ai.'
+NOSAM_E = 'The web version has no AI, so images and scanned PDFs can’t be read. Use a CSV, Excel or text PDF file, or copy the text from the screenshot and tap «Paste». Images can be read in the claude.ai version.'
+NOSAM_V = 'Ne ła version web no ghe xe l’AI, cuindi imàjini e PDF scansionài no i se leze. Dòpara un file CSV, Excel o un PDF co testo, opure copia el testo da ło screenshot e toca «Incoła». Łe imàjini łe se leze ne ła version su claude.ai.'
+must("var NOSAM='Lettura da immagine o PDF scansionato non disponibile in questa vista: la pagina deve essere pubblicata con la funzione «sample» (immagini) abilitata. In alternativa usa un file CSV, Excel o un PDF con testo.';",
+     "var NOSAM='" + NOSAM_W + "';")
+IM_N = 'Nella versione web <b>Scritta sul cavo</b>, <b>Link annuncio</b>, <b>Detta a voce</b>, <b>Foto</b> e i PDF scansionati non funzionano: serve l’AI, che c’è solo nella versione su claude.ai. Da uno screenshot copia il testo con il telefono e tocca <b>Incolla</b>.'
+must("'Attendi la lettura.'],n:['Con <b>File</b> arrivi anche", "'Attendi la lettura.'],n:['" + IM_N + "','Con <b>File</b> arrivi anche")
+G_F = 'Nella versione web le immagini non si leggono: serve l’AI, che c’è solo nella versione su claude.ai. Copia il testo dallo screenshot con il telefono (Android: Google Foto › Lens › Copia testo; iPhone: tieni premuto sul testo › Copia) e tocca <b>Incolla</b>.'
+must("controlla sempre i dati prima di applicarli.</p>',a:'impF'}", "controlla sempre i dati prima di applicarli.</p><p>" + G_F + "</p>',a:'impF'}")
+G_C = 'Anche la cattura a scorrimento si legge solo nella versione su claude.ai.'
+must("senza contare due volte le righe ripetute.</p>',a:'imp',al:'Apri Importa i cavi'}", "senza contare due volte le righe ripetute.</p><p>" + G_C + "</p>',a:'imp',al:'Apri Importa i cavi'}")
+LI_N = 'Sorgenti: PDF di testo, Excel (primo foglio con intestazioni, anche sotto righe di titolo), CSV, testo con separatori tab, ; | o virgola, JSON, oppure righe «campo: valore». Foto, screenshot e PDF scansionati si leggono solo nella versione su claude.ai.'
+must('<li>Sorgenti: foto o screenshot (lette da Claude: controlla i valori), PDF di testo o scansionati, Excel (primo foglio con intestazioni, anche sotto righe di titolo), CSV, testo con separatori tab, ; | o virgola, JSON, oppure righe «campo: valore».</li>',
+     '<li>' + LI_N + '</li>')
+def r9(it, en, vec): return [it] + [en] * 7 + [vec]
+WEB_IM = [
+    r9(NOSAM_W, NOSAM_E, NOSAM_V),
+    r9('Nel PDF non trovo una tabella di testo leggibile. ' + NOSAM_W, 'I can’t find a readable text table in the PDF. ' + NOSAM_E, 'Inte’l PDF no cato na tabèła de testo łejìbiłe. ' + NOSAM_V),
+    r9(IM_N, 'In the web version <b>Text on the cable</b>, <b>Listing link</b>, <b>Dictate</b>, <b>Photo</b> and scanned PDFs don’t work: they need AI, which is only in the claude.ai version. From a screenshot, copy the text with your phone and tap <b>Paste</b>.',
+       'Ne ła version web <b>Scritta sul cavo</b>, <b>Link annuncio</b>, <b>Detà a vóxe</b>, <b>Foto</b> e i PDF scansionài no i funsiona: serve l’AI, che ghe xe soło ne ła version su claude.ai. Da uno screenshot copia el testo col tełéfono e toca <b>Incoła</b>.'),
+    r9(G_F, 'In the web version images can’t be read: that needs AI, which is only in the claude.ai version. Copy the text from the screenshot with your phone (Android: Google Photos › Lens › Copy text; iPhone: touch and hold the text › Copy) and tap <b>Paste</b>.',
+       'Ne ła version web łe imàjini no łe se leze: serve l’AI, che ghe xe soło ne ła version su claude.ai. Copia el testo da ło screenshot col tełéfono (Android: Google Foto › Lens › Copia testo; iPhone: tien strucà sul testo › Copia) e toca <b>Incoła</b>.'),
+    r9(G_C, 'The scrolling capture too can only be read in the claude.ai version.', 'Anca ła catura a scorimento ła se leze soło ne ła version su claude.ai.'),
+    r9(LI_N, 'Sources: text PDF, Excel (first sheet with headers, even under title rows), CSV, text with tab, ; | or comma separators, JSON, or «field: value» lines. Photos, screenshots and scanned PDFs can only be read in the claude.ai version.',
+       'Sorxenti: PDF de testo, Excel (primo fojo co intestasion, anca soto righe de tìtoło), CSV, testo co separatori tab, ; | o vìrgoła, JSON, opure righe «canpo: vałor». Foto, screenshot e PDF scansionài i se leze soło ne ła version su claude.ai.'),
+]
+
 # 5 · caratteri e librerie dal sito stesso (nessuna richiesta a Google Fonts o cdnjs)
 must('<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600&family=Archivo+Black&display=swap" rel="stylesheet">',
      '<link href="fonts/fonts.css" rel="stylesheet">')
@@ -176,6 +205,7 @@ ROWS += [["Avvisi all’apertura", "Alerts when opening", "Avisos al abrir", "Al
 from gate_rows import GATE   # 6.25.0: pagine d'accesso nella lingua scelta
 # testi solo della web con il veneto (6.26.2)
 WEB9 = [["Storico, copie, stampe", "History, backups, prints", "History, backups, prints", "History, backups, prints", "History, backups, prints", "History, backups, prints", "History, backups, prints", "History, backups, prints", "Storico, copie, stanpe"], ["Il recupero sostituisce storico e liste con quelli del file.", "Restoring replaces history and lists with those in the file.", "La recuperación sustituye el historial y las listas por los del archivo.", "La récupération remplace l’historique et les listes par ceux du fichier.", "Die Wiederherstellung ersetzt Verlauf und Listen durch die der Datei.", "A recuperação substitui o histórico e as listas pelos do ficheiro.", "Восстановление заменяет историю и списки данными из файла.", "恢复会用文件中的历史记录和列表替换现有内容。", "El recupero el sostituisse storico e liste co cueli del file."]]
+WEB9 += WEB_IM   # 1.11.1
 ROWS += [g[:8] for g in GATE + WEB9]
 must("try{Object.assign(CORE.vec,", "try{Object.assign(CORE.vec," + json.dumps({g[0]: g[8] for g in GATE + WEB9}, ensure_ascii=False) + ");Object.assign(CORE.vec,")
 k = s.index('["Prossimo cavo",')

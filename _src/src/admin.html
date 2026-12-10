@@ -4,10 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta name="robots" content="noindex">
+<meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0f6f66">
 <title>Area riservata · Ramometro</title>
-<link rel="icon" href="icons/icon-192x192.png">
+<link rel="icon" href="icons/admin-192.png">
+<link rel="apple-touch-icon" href="icons/admin-180.png">
+<meta name="apple-mobile-web-app-title" content="Riservata">
 <style>
 @import url("fonts/fonts.css");
 :root{--cu:#a8481a;--accent:#0f6f66;--ink:#142326;--muted:#566b70;--line:#d5dee1;--bg:#f4f7f7;--surface:#fff;--tint:#e4f1ef;--neg:#c0302b}
@@ -70,11 +72,19 @@ table.rq td.acts button{min-height:40px}
 #chart rect{fill:var(--accent)}
 #chart line{stroke:var(--line)}
 #chart text{fill:var(--muted);font-size:12px}
+header .alogo{width:40px;height:40px;border-radius:10px;flex:0 0 auto}
+.instn{margin:0 0 8px}.instn summary{color:var(--accent);font-weight:600;min-height:40px;display:flex;align-items:center}
+textarea{font:inherit;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+label.full{display:flex;width:100%}
+table.rif td,table.rif th{text-align:right}table.rif td:first-child,table.rif th:first-child{text-align:left}
+table.rif small{color:var(--muted)}
+.note{border-left:4px solid var(--cu);padding:6px 10px;background:var(--tint);border-radius:8px}
 </style>
 </head>
 <body>
 <main>
-<header><span class="wmk" role="img" aria-label="Ramometro"><svg viewBox="-10 -66 545 86" aria-hidden="true" focusable="false"><g stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M33 0V-60H19C8-60 1-53.5 1-44S8-28 19-28H33M18-28L0 0" stroke="#2b3033" stroke-width="13"/><path d="M33 0V-60H19C8-60 1-53.5 1-44S8-28 19-28H33M18-28L0 0" stroke="#e0833a" stroke-width="6.5"/></g><g transform="translate(15 0)"><g stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M39-23A21 21 0 1 1 39-22.9M81-46V0M103 0V-46M103-30C103-42 109-46 116-46S129-42 129-30V0M129-30C129-42 135-46 142-46S155-42 155-30V0" stroke="#2b3033" stroke-width="13"/><path transform="translate(12 0)" d="M235 0V-46M235-30C235-42 241-46 248-46S261-42 261-30V0M261-30C261-42 267-46 274-46S287-42 287-30V0M299-23H341C341-37 333-46 320-46S299-36 299-23S308 0 321 0C330 0 337-4 340-10M365-62V-12C365-4 370 0 379 0M353-46H379M395 0V-46M395-28Q395-46 415-46" stroke="#2b3033" stroke-width="13"/><path d="M39-23A21 21 0 1 1 39-22.9M81-46V0M103 0V-46M103-30C103-42 109-46 116-46S129-42 129-30V0M129-30C129-42 135-46 142-46S155-42 155-30V0" stroke="#e0833a" stroke-width="6.5"/><path transform="translate(12 0)" d="M235 0V-46M235-30C235-42 241-46 248-46S261-42 261-30V0M261-30C261-42 267-46 274-46S287-42 287-30V0M299-23H341C341-37 333-46 320-46S299-36 299-23S308 0 321 0C330 0 337-4 340-10M365-62V-12C365-4 370 0 379 0M353-46H379M395 0V-46M395-28Q395-46 415-46" stroke="#e0833a" stroke-width="6.5"/></g><g transform="translate(201 -23) scale(1.02) translate(-201 23)"><circle cx="201" cy="-23" r="35.5" fill="#000" stroke="#8a9094" stroke-width="1"/><circle cx="201" cy="-23" r="27" fill="#fff"/><circle cx="201" cy="-35.6" r="10.8" fill="#ffc400"/><path d="M201 -35.6L211.43 -32.8A10.8 10.8 0 0 1 203.8 -25.17Z" fill="#157a35"/><path d="M201 -35.6L190.57 -38.4A10.8 10.8 0 0 1 198.2 -46.03Z" fill="#157a35"/><circle cx="190.1" cy="-16.7" r="10.8" fill="#2f78c4"/><circle cx="211.9" cy="-16.7" r="10.8" fill="#8a5426"/><circle cx="201" cy="-35.6" r="6" fill="#e0833a"/><circle cx="190.1" cy="-16.7" r="6" fill="#e0833a"/><circle cx="211.9" cy="-16.7" r="6" fill="#e0833a"/></g><path d="M442.1-23A30.9 30.9 0 0 1 457.55-49.76" fill="none" stroke="#d3201f" stroke-width="9"/><path d="M457.55-49.76A30.9 30.9 0 0 1 488.45-49.76" fill="none" stroke="#f5c400" stroke-width="9"/><path d="M488.45-49.76A30.9 30.9 0 0 1 503.9-23" fill="none" stroke="#12a150" stroke-width="9"/><path d="M503.9-23A30.9 30.9 0 0 1 442.1-23" fill="none" stroke="var(--ink)" stroke-width="9"/><line x1="473" y1="-23" x2="489.7" y2="-39.7" stroke="var(--ink)" stroke-width="7" stroke-linecap="round"/></g></svg></span><h1>Area riservata</h1><span class="sp"></span><span class="mut" id="who"></span><button id="in" class="p">Accedi con Google</button><button id="out" hidden>Esci</button></header>
+<header><img class="alogo" src="icons/admin-192.png" alt="" width="40" height="40"><span class="wmk" role="img" aria-label="Ramometro"><svg viewBox="-10 -66 545 86" aria-hidden="true" focusable="false"><g stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M33 0V-60H19C8-60 1-53.5 1-44S8-28 19-28H33M18-28L0 0" stroke="#2b3033" stroke-width="13"/><path d="M33 0V-60H19C8-60 1-53.5 1-44S8-28 19-28H33M18-28L0 0" stroke="#e0833a" stroke-width="6.5"/></g><g transform="translate(15 0)"><g stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M39-23A21 21 0 1 1 39-22.9M81-46V0M103 0V-46M103-30C103-42 109-46 116-46S129-42 129-30V0M129-30C129-42 135-46 142-46S155-42 155-30V0" stroke="#2b3033" stroke-width="13"/><path transform="translate(12 0)" d="M235 0V-46M235-30C235-42 241-46 248-46S261-42 261-30V0M261-30C261-42 267-46 274-46S287-42 287-30V0M299-23H341C341-37 333-46 320-46S299-36 299-23S308 0 321 0C330 0 337-4 340-10M365-62V-12C365-4 370 0 379 0M353-46H379M395 0V-46M395-28Q395-46 415-46" stroke="#2b3033" stroke-width="13"/><path d="M39-23A21 21 0 1 1 39-22.9M81-46V0M103 0V-46M103-30C103-42 109-46 116-46S129-42 129-30V0M129-30C129-42 135-46 142-46S155-42 155-30V0" stroke="#e0833a" stroke-width="6.5"/><path transform="translate(12 0)" d="M235 0V-46M235-30C235-42 241-46 248-46S261-42 261-30V0M261-30C261-42 267-46 274-46S287-42 287-30V0M299-23H341C341-37 333-46 320-46S299-36 299-23S308 0 321 0C330 0 337-4 340-10M365-62V-12C365-4 370 0 379 0M353-46H379M395 0V-46M395-28Q395-46 415-46" stroke="#e0833a" stroke-width="6.5"/></g><g transform="translate(201 -23) scale(1.02) translate(-201 23)"><circle cx="201" cy="-23" r="35.5" fill="#000" stroke="#8a9094" stroke-width="1"/><circle cx="201" cy="-23" r="27" fill="#fff"/><circle cx="201" cy="-35.6" r="10.8" fill="#ffc400"/><path d="M201 -35.6L211.43 -32.8A10.8 10.8 0 0 1 203.8 -25.17Z" fill="#157a35"/><path d="M201 -35.6L190.57 -38.4A10.8 10.8 0 0 1 198.2 -46.03Z" fill="#157a35"/><circle cx="190.1" cy="-16.7" r="10.8" fill="#2f78c4"/><circle cx="211.9" cy="-16.7" r="10.8" fill="#8a5426"/><circle cx="201" cy="-35.6" r="6" fill="#e0833a"/><circle cx="190.1" cy="-16.7" r="6" fill="#e0833a"/><circle cx="211.9" cy="-16.7" r="6" fill="#e0833a"/></g><path d="M442.1-23A30.9 30.9 0 0 1 457.55-49.76" fill="none" stroke="#d3201f" stroke-width="9"/><path d="M457.55-49.76A30.9 30.9 0 0 1 488.45-49.76" fill="none" stroke="#f5c400" stroke-width="9"/><path d="M488.45-49.76A30.9 30.9 0 0 1 503.9-23" fill="none" stroke="#12a150" stroke-width="9"/><path d="M503.9-23A30.9 30.9 0 0 1 442.1-23" fill="none" stroke="var(--ink)" stroke-width="9"/><line x1="473" y1="-23" x2="489.7" y2="-39.7" stroke="var(--ink)" stroke-width="7" stroke-linecap="round"/></g></svg></span><h1>Area riservata</h1><span class="sp"></span><span class="mut" id="who"></span><button id="inst" hidden>Installa l’area riservata</button><button id="in" class="p">Accedi con Google</button><button id="out" hidden>Esci</button></header>
+<details id="instN" class="instn" hidden><summary>Installarla come app sul tuo telefono o PC</summary><p class="mut" id="instT"></p></details>
 <p class="msg" id="msg" role="status" aria-live="polite"></p>
 <div id="app" hidden>
 <section>
@@ -94,6 +104,26 @@ table.rq td.acts button{min-height:40px}
 <h2 style="margin-top:16px">Accessi approvati</h2>
 <div id="appr"></div>
 <details style="margin-top:12px"><summary class="mut">Richieste rifiutate o ritirate</summary><div id="rej" style="margin-top:8px"></div></details>
+</section>
+<section id="rrqSec">
+<h2 id="rrqT">Rese di riferimento: richieste in attesa</h2>
+<p class="mut">Nella versione web l’utente le chiede da Le mie rese, dopo aver letto e accettato le note. Tu decidi: autorizzando, la tua tabella viene copiata nella richiesta e l’app la legge con quel codice. Rifiutando o ritirando, la tabella viene tolta dalla richiesta; le rese già importate restano sul dispositivo dell’utente. Non sai chi è: vedi solo il codice, che l’utente ti può comunicare.</p>
+<div id="rrqPend"></div>
+<div class="row" style="justify-content:space-between;align-items:center;margin-top:16px"><h2>Autorizzate</h2><button id="rrqPush" hidden></button></div>
+<div id="rrqOk"></div>
+<details style="margin-top:12px"><summary class="mut">Rifiutate o ritirate</summary><div id="rrqNo" style="margin-top:8px"></div></details>
+<h2 style="margin-top:20px">La tua tabella delle rese di riferimento</h2>
+<p id="rifInfo"></p>
+<div id="rifTab"></div>
+<details id="rifEd" style="margin-top:10px"><summary><b>Carica una tabella nuova</b></summary>
+<p class="mut">Dalla tua app: Menu › I miei dati › Esporta e recupera › <b>Scarica un file</b>, poi scegli qui quel file. Entrano solo tipo di cavo, sezione, g/m e %: note, date e prove restano fuori. Oppure incolla righe «tipo;sezione;g/m;%», per esempio «1;2,5;22,3;41» o «3x2,5;64;».</p>
+<div class="row"><label>File della copia di sicurezza<input type="file" id="rifFile" accept=".json,application/json,.csv,text/csv,text/plain"></label></div>
+<label class="full" style="margin-top:8px">Oppure incolla qui<textarea id="rifTx" rows="4" spellcheck="false"></textarea></label>
+<label class="full" style="margin-top:8px">Nota per gli utenti (facoltativa, la vedono sotto la tabella)<input id="rifNt" maxlength="200"></label>
+<div class="row" style="margin-top:8px"><button id="rifPrev">Anteprima</button><button id="rifSave" class="p" disabled>Salva la tabella</button></div>
+<div id="rifPv" style="margin-top:8px"></div>
+</details>
+<p class="mut note" style="margin-top:12px">Le note di tutela le vede l’utente sempre, anche prima di chiedere: valori indicativi e non garantiti, non sono un consiglio di acquisto, verifica con una prova di spellatura, uso personale (non cedere, vendere o pubblicare), puoi aggiornarle, sospenderle o cambiarne le condizioni (anche economiche) in qualsiasi momento.</p>
 </section>
 <section>
 <h2>Codici d’invito <span class="mut" style="font-weight:400">· per chi incontri di persona o per i tuoi dispositivi</span></h2>

@@ -206,6 +206,35 @@ from gate_rows import GATE   # 6.25.0: pagine d'accesso nella lingua scelta
 # testi solo della web con il veneto (6.26.2)
 WEB9 = [["Storico, copie, stampe", "History, backups, prints", "History, backups, prints", "History, backups, prints", "History, backups, prints", "History, backups, prints", "History, backups, prints", "History, backups, prints", "Storico, copie, stanpe"], ["Il recupero sostituisce storico e liste con quelli del file.", "Restoring replaces history and lists with those in the file.", "La recuperación sustituye el historial y las listas por los del archivo.", "La récupération remplace l’historique et les listes par ceux du fichier.", "Die Wiederherstellung ersetzt Verlauf und Listen durch die der Datei.", "A recuperação substitui o histórico e as listas pelos do ficheiro.", "Восстановление заменяет историю и списки данными из файла.", "恢复会用文件中的历史记录和列表替换现有内容。", "El recupero el sostituisse storico e liste co cueli del file."]]
 WEB9 += WEB_IM   # 1.11.1
+# 6.44.0: Guida «Installarla come app» (solo web), prima di «Browser consigliati»
+INS_P = [("Ramometro si può installare come un’app, con la sua icona e senza la barra del browser. <b>Android</b>: in Chrome menu ⋮ › «Installa app» (o «Aggiungi a schermata Home»); in Samsung Internet menu ☰ › «Aggiungi pagina a» › «Schermata Home». <b>iPhone e iPad</b>: in Safari Condividi › «Aggiungi alla schermata Home». <b>PC</b>: in Chrome o Edge l’icona Installa nella barra dell’indirizzo.",
+          "Ramometro can be installed like an app, with its own icon and without the browser bar. <b>Android</b>: in Chrome ⋮ menu › «Install app» (or «Add to Home screen»); in Samsung Internet ☰ menu › «Add page to» › «Home screen». <b>iPhone and iPad</b>: in Safari Share › «Add to Home Screen». <b>PC</b>: in Chrome or Edge the Install icon in the address bar.",
+          "Ramometro se pol instałarlo come n’app, co ła so icona e sensa ła bara del browser. <b>Android</b>: in Chrome menu ⋮ › «Installa app» (o «Aggiungi a schermata Home»); in Samsung Internet menu ☰ › «Aggiungi pagina a» › «Schermata Home». <b>iPhone e iPad</b>: in Safari Condividi › «Aggiungi alla schermata Home». <b>PC</b>: in Chrome o Edge l’icona Installa inte ła bara de l’indirisso."),
+         ("I dati sono quelli del browser con cui l’hai installata. Su <b>iPhone e iPad</b> invece l’app installata ha dati suoi: installala prima di chiedere l’accesso, oppure porta i dati con <b>Copia di sicurezza</b> › «Scarica un file» e «Carica da un file». I passaggi per il tuo browser sono anche nella pagina d’accesso, in «Come installarla come app».",
+          "The data are those of the browser you installed it from. On <b>iPhone and iPad</b>, however, the installed app has its own data: install it before requesting access, or bring the data over with <b>Safety copy</b> › «Download a file» and «Load from a file». The steps for your browser are also on the access page, under «How to install it as an app».",
+          "I dati i xe cueli del browser co cui te ła ghe instałà. Su <b>iPhone e iPad</b> invese l’app instałà ła ga i so dati: instałeła prima de domandar l’acesso, opure porta i dati co <b>Copia de sicuresa</b> › «Scarica un file» e «Carica da un file». I pasàji par el to browser i xe anca inte ła pàjina de l’acesso, in «Come instałarla come app».")]
+must("{g:'App',t:'Browser consigliati',", "{g:'App',t:'Installarla come app',k:'installa app icona schermata home android iphone ipad pc chrome edge safari samsung aggiungi',h:'" + ''.join('<p>' + x[0] + '</p>' for x in INS_P) + "'},{g:'App',t:'Browser consigliati',")
+WEB9 += [r9(*x) for x in INS_P] + [r9('<span class="gtt"><b>Installarla come app</b><small>App</small></span>', '<span class="gtt"><b>Installing it as an app</b><small>App</small></span>', '<span class="gtt"><b>Instałarla come app</b><small>App</small></span>')]
+# 6.45.0: Guida «Rese di riferimento» (solo web, la funzione c'è solo qui), prima di «Le mie rese»
+def n9(it, en, vec):   # le cifre diventano {0}, {1}… come nelle chiavi del dizionario dell'app
+    def f(x):
+        c = [0]
+        def r(m):
+            c[0] += 1; return '{%d}' % (c[0] - 1)
+        return re.sub(r'\d[\d.,]*\d|\d', r, x)
+    return r9(f(it), f(en), f(vec))
+RRQ_P = [("Una tabella di rese indicative preparata da SIR 245 Urban Mining, da chiedere quando vuoi: in <b>Menu › I miei dati › Le mie rese</b>, sotto l’elenco, tocca <b>Rese di riferimento</b>. Leggi le note, accendi <b>Ho letto le note e le accetto</b> e tocca <b>Chiedi le rese di riferimento</b>. La richiesta ha solo un codice casuale e la data: il gestore la deve autorizzare.",
+          "A table of indicative yields prepared by SIR 245 Urban Mining, to ask for whenever you like: in <b>Menu › My data › My yields</b>, below the list, tap <b>Reference yields</b>. Read the notes, switch on <b>I have read the notes and accept them</b> and tap <b>Ask for the reference yields</b>. The request has only a random code and the date: the operator must authorise it.",
+          "Na tabèła de rese indicative preparà da SIR 245 Urban Mining, da domandar cuando te vol: in <b>Menu › I me dati › Łe me rese</b>, soto l’elenco, toca <b>Rese de riferimento</b>. Łezi łe note, impisa <b>Go łeto łe note e łe aceto</b> e toca <b>Domanda łe rese de riferimento</b>. Ła domanda ła ga soło un còdise a caxo e ła data: el gestore el ga da autorixarla."),
+         ("Quando è autorizzata, tocca <b>Importa nelle mie rese</b>: si aggiungono solo dove ti manca un valore, le rese che hai già misurato restano. I valori importati sono segnati <b>di riferimento</b>, anche nel calcolo, dove si chiamano «rese di riferimento»; una prova di spellatura li sostituisce. Se esce una versione nuova, <b>Importa l’aggiornamento</b> cambia solo quelli che non hai toccato.",
+          "Once it is authorised, tap <b>Import into my yields</b>: they are added only where you are missing a value, and the yields you have already measured stay. Imported values are marked <b>reference</b>, also in the calculation, where they are called «reference yields»; a stripping test replaces them. If a new version comes out, <b>Import the update</b> changes only the ones you have not touched.",
+          "Cuando ła xe autorixà, toca <b>Inporta inte łe me rese</b>: łe se zonta soło dove che te manca un vałore, łe rese che te ghe xa mixurà łe resta. I vałori inportài i xe segnài <b>de riferimento</b>, anca inte el càlcoło, dove che i se ciama «rese de riferimento»; na prova de speładura ła łi sostituise. Se vien fora na version nova, <b>Inporta l’ajornamento</b> el canbia soło cueli che no te ghe tocà."),
+         ("Sono valori indicativi, non garantiti e non un consiglio di acquisto: ogni decisione e responsabilità resta tua. Prima di un lotto importante controllali con una prova di spellatura. Sono per il tuo uso: non vanno ceduti, venduti o pubblicati. SIR 245 Urban Mining può aggiornarli, sospenderli o cambiarne le condizioni (anche economiche) in qualsiasi momento.",
+          "These are indicative values, not guaranteed and not purchase advice: every decision and responsibility remains yours. Before an important lot, check them with a stripping test. They are for your own use: they must not be passed on, sold or published. SIR 245 Urban Mining may update or suspend them, or change their terms (including financial ones), at any time.",
+          "I xe vałori indicativi, no garantìi e no un consejo de cronpa: ogni decixion e responsabiłità ła resta tua. Prima de un łoto inportante contròłeli co na prova de speładura. I xe par el to uxo: no i va cedùi, vendùi o publicài. SIR 245 Urban Mining el pol ajornarli, sospèndarli o canbiarghe łe condision (anca economiche) in calsiasi momento.")]
+must("{g:'Somma e storico',t:'Le mie rese',", "{g:'Somma e storico',t:'Rese di riferimento',k:'rese riferimento tabella partenza indicative chiedi richiesta autorizzazione gestore importa aggiornamento',h:'" + ''.join('<p>' + x[0] + '</p>' for x in RRQ_P) + "',a:'rrq',al:'Apri «Rese di riferimento»'},{g:'Somma e storico',t:'Le mie rese',")
+WEB9 += [n9(*x) for x in RRQ_P] + [r9('<span class="gtt"><b>Rese di riferimento</b><small>Somma e storico</small></span>', '<span class="gtt"><b>Reference yields</b><small>Sum and history</small></span>', '<span class="gtt"><b>Rese de riferimento</b><small>Soma e stòrico</small></span>'),
+                                   r9('Apri «Rese di riferimento»', 'Open «Reference yields»', 'Verzi «Rese de riferimento»')]
 ROWS += [g[:8] for g in GATE + WEB9]
 must("try{Object.assign(CORE.vec,", "try{Object.assign(CORE.vec," + json.dumps({g[0]: g[8] for g in GATE + WEB9}, ensure_ascii=False) + ");Object.assign(CORE.vec,")
 k = s.index('["Prossimo cavo",')
@@ -222,6 +251,16 @@ subprocess.run(['npx', 'esbuild', 'src/admin.js', '--bundle', '--minify', '--for
                 '--outfile=' + os.path.join(os.path.abspath(out), 'admin.min.js'), '--log-level=warning'], cwd=here, check=True)
 adm = open(os.path.join(here, 'src/admin.html'), encoding='utf-8').read().replace('<!--CONFIG-->', '<script>window.__RM_FB=%s;</script>' % json.dumps(cfg))
 open(os.path.join(out, 'admin.html'), 'w', encoding='utf-8').write(adm)
+# 6.45.0: logo dell'area riservata e manifest (l'area riservata lo aggiunge alla pagina solo dopo l'accesso del gestore)
+for f in ('admin-32.png', 'admin-180.png', 'admin-192.png', 'admin-512.png', 'admin-512m.png'):
+    shutil.copy(os.path.join(here, 'src/adm', f), os.path.join(out, 'icons', f))
+json.dump({'id': 'admin', 'name': 'Ramometro · Area riservata', 'short_name': 'Riservata', 'lang': 'it',
+           'description': 'Area riservata al gestore di Ramometro.', 'start_url': 'admin.html', 'scope': 'admin.html',
+           'display': 'standalone', 'background_color': '#2b3033', 'theme_color': '#2b3033',
+           'icons': [{'src': 'icons/admin-192.png', 'sizes': '192x192', 'type': 'image/png', 'purpose': 'any'},
+                     {'src': 'icons/admin-512.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'any'},
+                     {'src': 'icons/admin-512m.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'maskable'}]},
+          open(os.path.join(out, 'admin.webmanifest'), 'w'), ensure_ascii=False, indent=1)
 
 # 10 · service worker: funziona anche senza rete, aggiorna appena c'è
 ver = hashlib.sha1((s + pages.DATA).encode()).hexdigest()[:10]
@@ -229,7 +268,7 @@ pre = ['./', 'index.html', 'manifest.json', 'privacy.html', 'avvertenze.html', '
 open(os.path.join(out, 'sw.js'), 'w').write("""const C='rm-%s';const F=%s;
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
-self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;
+self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!=='GET'||u.origin!==location.origin||/\\/admin[^/]*$/.test(u.pathname))return;
 e.respondWith(fetch(r).then(x=>{if(x.ok){const y=x.clone();caches.open(C).then(c=>c.put(r,y))}return x}).catch(()=>caches.match(r).then(x=>x||caches.match('index.html'))))});
 """ % (ver, json.dumps(pre)))
 open(os.path.join(out, '.nojekyll'), 'w').write('')

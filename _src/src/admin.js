@@ -1,7 +1,7 @@
-// Ramometro · area riservata al gestore: codici d'invito e statistiche anonime
+// Ramometro · area riservata al gestore: accessi, rese di riferimento (6.45.0), codici d'invito e statistiche anonime
 import { initializeApp } from 'firebase/app';
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } from 'firebase/auth';
-import { getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, Timestamp } from 'firebase/firestore/lite';
+import { getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, deleteField, Timestamp } from 'firebase/firestore/lite';
 
 const app = initializeApp(window.__RM_FB);
 const auth = getAuth(app);
@@ -25,12 +25,52 @@ $('out').onclick = () => signOut(auth);
 onAuthStateChanged(auth, async u => {
   $('who').textContent = u ? u.email : '';
   $('in').hidden = !!u; $('out').hidden = !u;
-  $('app').hidden = true;
+  $('app').hidden = true; owner(false); clearInterval(autoT);
   if (!u) { msg('Accedi con l’account del gestore.'); return; }
   msg('Carico…');
-  try { await loadAccess(); await loadReqs(); await loadCodes(); await loadStats(); $('app').hidden = false; msg(''); startAuto(); }
-  catch (e) { msg(e && e.code === 'permission-denied' ? 'Accesso riservato al gestore dell’app (oppure le regole del database non sono ancora aggiornate).' : 'Errore: ' + (e.code || e.message), true); }
+  // 6.45.0: prima la prova che sei il gestore (l'elenco delle richieste lo legge solo lui), poi ogni parte per conto suo
+  try { await loadReqs(); }
+  catch (e) { msg(e && e.code === 'permission-denied' ? 'Accesso riservato al gestore dell’app (oppure le regole del database non sono ancora aggiornate).' : 'Errore: ' + (e.code || e.message), true); return; }
+  owner(true); $('app').hidden = false;
+  const bad = [];
+  for (const [f, n] of [[loadAccess, 'impostazioni dell’accesso'], [loadRif, 'tabella delle rese'], [loadRrq, 'richieste delle rese'], [loadCodes, 'codici d’invito'], [loadStats, 'statistiche']]) {
+    try { await f(); } catch (e) { bad.push(n + (e && e.code === 'permission-denied' ? ' (regole del database da aggiornare)' : '')); }
+  }
+  msg(bad.length ? 'Non caricato: ' + bad.join(', ') + '.' : '', bad.length > 0);
+  startAuto();
 });
+
+/* ---------- 6.45.0: installabile come app solo dopo l'accesso del gestore; numero delle richieste in attesa ---------- */
+let isOwner = false, bip = null, nAcc = 0, nRrq = 0;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); bip = e; paintInst(); });
+window.addEventListener('appinstalled', () => { bip = null; paintInst(); msg('Area riservata installata: la trovi tra le app.'); });
+function standalone() { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) { return false; } }
+function owner(on) {
+  isOwner = on;
+  let l = document.querySelector('link[rel="manifest"]');
+  if (on && !l) { l = document.createElement('link'); l.rel = 'manifest'; l.href = 'admin.webmanifest'; document.head.appendChild(l); }
+  if (!on && l) l.remove();
+  if (!on) { nAcc = nRrq = 0; badge(); }
+  paintInst();
+}
+function insText() {
+  const ua = navigator.userAgent || '';
+  if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return 'iPhone e iPad: in Safari tocca Condividi, poi «Aggiungi alla schermata Home». L’app installata ha dati suoi: dentro dovrai accedere di nuovo con Google.';
+  if (/Android/.test(ua)) return 'Android: in Chrome menu ⋮, poi «Installa app» (o «Aggiungi a schermata Home»).';
+  return 'PC: in Chrome o Edge tocca l’icona Installa nella barra dell’indirizzo, oppure menu ⋮ › «Trasmetti, salva e condividi» › «Installa pagina come app».';
+}
+function paintInst() {
+  const st = standalone();
+  $('inst').hidden = !(isOwner && bip && !st);
+  $('instN').hidden = !(isOwner && !bip && !st);
+  $('instT').textContent = insText() + ' L’installazione compare solo dopo il tuo accesso; i dati restano protetti dall’accesso con il tuo account Google.';
+}
+$('inst').onclick = async () => { if (!bip) return; const e = bip; bip = null; try { e.prompt(); await e.userChoice; } catch (err) {} paintInst(); };
+function badge() {
+  const n = nAcc + nRrq;
+  document.title = (n ? '(' + n + ') ' : '') + 'Area riservata · Ramometro';
+  try { if (n && navigator.setAppBadge) navigator.setAppBadge(n); else if (navigator.clearAppBadge) navigator.clearAppBadge(); } catch (e) {}
+}
 
 /* ---------- codici d'invito ---------- */
 let codes = [];
@@ -128,7 +168,7 @@ async function loadStats() {
   $('vers').innerHTML = vs.length ? '<div class="tw"><table><thead><tr><th>Versione</th><th>Giorni-dispositivo</th></tr></thead><tbody>' +
     vs.map(v => `<tr><td>${esc(v.slice(2))}</td><td>${g(v, 'att')}</td></tr>`).join('') + '</tbody></table></div>' : '<p class="mut">Nessun dato.</p>';
 }
-$('rl').onclick = async () => { msg('Aggiorno…'); try { await loadReqs(); await loadStats(); await loadCodes(); msg(''); } catch (e) { msg('Errore: ' + (e.code || e.message), true); } };
+$('rl').onclick = async () => { msg('Aggiorno…'); try { await loadReqs(); await loadRrq(); await loadStats(); await loadCodes(); msg(''); } catch (e) { msg('Errore: ' + (e.code || e.message), true); } };
 
 /* ---------- accesso: approvazione manuale o automatica ---------- */
 async function loadAccess() {
@@ -170,7 +210,7 @@ function rtable(list, acts, empty) {
 function paintReqs() {
   const pend = reqs.filter(r => r.st === 'attesa'), ok = reqs.filter(r => r.st === 'ok'), no = reqs.filter(r => r.st === 'no');
   $('pendT').textContent = 'Richieste in attesa' + (pend.length ? ' (' + pend.length + ')' : '');
-  document.title = (pend.length ? '(' + pend.length + ') ' : '') + 'Area riservata · Ramometro';
+  nAcc = pend.length; badge();
   $('okAll').hidden = pend.length < 2; $('okAll').textContent = 'Approva tutte (' + pend.length + ')';
   $('pend').innerHTML = rtable(pend, r => `<button data-r="ok" data-i="${r.id}" class="p">Approva</button><button data-r="no" data-i="${r.id}" class="bad">Rifiuta</button>`, 'Nessuna richiesta in attesa.');
   $('appr').innerHTML = rtable(ok, r => `<button data-r="no" data-i="${r.id}">Ritira</button><button data-r="del" data-i="${r.id}" class="bad">Elimina</button>`, 'Ancora nessun accesso approvato.') +
@@ -197,4 +237,138 @@ $('okAll').onclick = async () => {
   $('okAll').disabled = false;
 };
 let autoT = 0;
-function startAuto() { clearInterval(autoT); autoT = setInterval(() => { if (document.visibilityState === 'visible') loadReqs().catch(() => {}); }, 60000); }
+function startAuto() { clearInterval(autoT); autoT = setInterval(() => { if (document.visibilityState === 'visible') { loadReqs().catch(() => {}); loadRrq().catch(() => {}); } }, 60000); }
+
+
+/* ---------- 6.45.0: rese di riferimento (tabella del gestore e richieste degli utenti) ---------- */
+const SEZ = [0.5, 0.75, 1, 1.5, 2.5, 4, 6, 10, 16, 25, 35, 50, 70, 95, 120, 150, 185, 240];
+const TIPI = ['Unipolare', '2 poli', '3 poli', '4 poli', '5 poli'];
+const nfi = x => Number(x).toLocaleString('it-IT', { maximumFractionDigits: 2 });
+let rif = null, pv = null, rrqs = [];
+/* solo tipo, sezione, g/m e %: note, date e conteggi delle prove restano fuori; una riga per sezione (la più recente) */
+function clean(list) {
+  const best = {};
+  for (const y of list) {
+    if (!y || typeof y !== 'object') continue;
+    const c = y.c && typeof y.c === 'object' ? y.c : y;
+    const n = +c.n, s = SEZ.find(v => Math.abs(v - +c.s) < 1e-6);
+    if (!(Number.isInteger(n) && n >= 1 && n <= 5) || s === undefined) continue;
+    const g = +y.g > 0 && +y.g <= 20000 ? Math.round(+y.g * 100) / 100 : 0, r = +y.r > 0 && +y.r <= 100 ? Math.round(+y.r * 100) / 100 : 0;
+    if (!g && !r) continue;
+    const k = n + '|' + s, t = +y.t || 0;
+    if (!best[k] || t > best[k].t) best[k] = { n, s, g, r, t };
+  }
+  return Object.values(best).sort((a, b) => a.n - b.n || a.s - b.s).map(({ n, s, g, r }) => { const o = { n, s }; if (g) o.g = g; if (r) o.r = r; return o; });
+}
+function num(x) { x = String(x || '').replace('%', '').replace(/\s/g, ''); if (!x) return 0; if (x.includes(',')) x = x.replace(/\./g, '').replace(',', '.'); const v = Number(x); return isFinite(v) ? v : NaN; }
+function parseIn(txt) {
+  txt = String(txt || '').trim();
+  if (!txt) throw new Error('Scegli il file o incolla le righe.');
+  if (txt[0] === '{' || txt[0] === '[') {
+    let j; try { j = JSON.parse(txt); } catch (e) { throw new Error('Il file non si legge: serve il file della Copia di sicurezza dell’app.'); }
+    let a = null;
+    if (Array.isArray(j)) a = j;
+    else if (j && j.ls && j.ls.cu_rese !== undefined) { try { a = typeof j.ls.cu_rese === 'string' ? JSON.parse(j.ls.cu_rese) : j.ls.cu_rese; } catch (e) { a = null; } }
+    else if (j && Array.isArray(j.rese)) a = j.rese;
+    if (!Array.isArray(a)) throw new Error('Nel file non c’è la tabella Le mie rese.');
+    return clean(a);
+  }
+  const rows = [];
+  for (const line of txt.split(/\r?\n/)) {
+    const p = line.split(/[;\t]/).map(x => x.trim()); if (p.length < 2) continue;
+    const m = p[0].match(/^([1-5])\s*[x×]\s*([\d.,]+)/i);
+    if (m) rows.push({ n: +m[1], s: num(m[2]), g: num(p[1]), r: num(p[2]) });
+    else rows.push({ n: num(p[0]), s: num(String(p[1]).replace(/mm.*$/i, '')), g: num(p[2]), r: num(p[3]) });
+  }
+  return clean(rows);
+}
+function grid(list) {
+  if (!list || !list.length) return '<p class="mut">Nessuna riga.</p>';
+  const m = {}; list.forEach(x => { m[x.n + '|' + x.s] = x; });
+  const used = [1, 2, 3, 4, 5].filter(n => list.some(x => x.n === n));
+  const cell = x => x ? (x.g ? nfi(x.g) + ' g/m' : '') + (x.g && x.r ? '<br>' : '') + (x.r ? '<small>' + nfi(x.r) + ' %</small>' : '') : '—';
+  return '<div class="tw"><table class="rif"><thead><tr><th>Sezione (mm²)</th>' + used.map(n => `<th>${TIPI[n - 1]}</th>`).join('') + '</tr></thead><tbody>' +
+    SEZ.filter(s => used.some(n => m[n + '|' + s])).map(s => `<tr><td>${nfi(s)}</td>` + used.map(n => `<td>${cell(m[n + '|' + s])}</td>`).join('') + '</tr>').join('') + '</tbody></table></div>';
+}
+function vals(list) { return list.reduce((a, x) => a + (x.g ? 1 : 0) + (x.r ? 1 : 0), 0); }
+async function loadRif() { const s = await getDoc(doc(db, 'rese', 'rif')); rif = s.exists() ? s.data() : null; paintRif(); }
+function paintRif() {
+  $('rifInfo').innerHTML = rif && rif.rese && rif.rese.length
+    ? `Versione <b>${rif.v}</b> del ${rif.at ? fdate(rif.at.toMillis()) : '—'}: ${rif.rese.length} sezioni, ${vals(rif.rese)} valori.` + (rif.nt ? ` Nota: «${esc(rif.nt)}».` : '')
+    : 'Non hai ancora salvato una tabella: prima di autorizzare una richiesta, carica la tua qui sotto.';
+  $('rifTab').innerHTML = rif && rif.rese ? '<details><summary class="mut">Vedi la tabella</summary>' + grid(rif.rese) + '</details>' : '';
+  if (!$('rifNt').value && rif && rif.nt) $('rifNt').value = rif.nt;
+  $('rifEd').open = !(rif && rif.rese && rif.rese.length);
+  paintRrq();
+}
+$('rifFile').onchange = async () => { const f = $('rifFile').files[0]; if (!f) return; try { $('rifTx').value = await f.text(); $('rifPrev').click(); } catch (e) { msg('File non letto: ' + e.message, true); } };
+$('rifPrev').onclick = () => {
+  pv = null; $('rifSave').disabled = true;
+  try {
+    pv = parseIn($('rifTx').value);
+    if (!pv.length) throw new Error('Nessuna resa valida trovata: servono tipo (1–5), sezione e almeno g/m o %.');
+    const nv = (rif && +rif.v || 0) + 1;
+    $('rifPv').innerHTML = `<p><b>${pv.length} sezioni, ${vals(pv)} valori.</b> Diventerà la versione ${nv}.</p>` + grid(pv);
+    $('rifSave').disabled = false; $('rifSave').textContent = 'Salva come versione ' + nv;
+  } catch (e) { $('rifPv').innerHTML = '<p class="msg bad">' + esc(e.message) + '</p>'; }
+};
+$('rifSave').onclick = async () => {
+  if (!pv || !pv.length) return;
+  $('rifSave').disabled = true;
+  const v = (rif && +rif.v || 0) + 1, nt = $('rifNt').value.trim().slice(0, 200);
+  try {
+    await setDoc(doc(db, 'rese', 'rif'), { v, at: Timestamp.now(), nt, rese: pv });
+    pv = null; $('rifPv').innerHTML = ''; $('rifTx').value = ''; $('rifFile').value = '';
+    await loadRif(); msg('Tabella salvata: versione ' + v + '.' + (rrqs.some(r => r.st === 'ok') ? ' Per mandarla a chi è già autorizzato usa «Invia la versione».' : ''));
+  } catch (e) { msg('Salvataggio non riuscito: ' + (e.code || e.message), true); $('rifSave').disabled = false; }
+};
+const RST = { attesa: 'In attesa', ok: 'Autorizzata', no: 'Rifiutata', rev: 'Ritirata' };
+async function loadRrq() {
+  const s = await getDocs(collection(db, 'rrq'));
+  rrqs = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.at?.toMillis?.() || 0) - (a.at?.toMillis?.() || 0));
+  paintRrq();
+}
+function rqTable(list, acts, empty) {
+  return list.length ? '<div class="tw"><table class="rq"><thead><tr><th>Codice</th><th>Arrivata</th><th>Stato</th><th>Versione</th><th></th></tr></thead><tbody>' +
+    list.map(r => `<tr><td class="code">${esc(shown(r.id))}</td><td data-l="Arrivata">${fdt(r.at)}</td><td data-l="Stato">${RST[r.st] || esc(r.st || '—')}${r.dec ? ' · ' + fdt(r.dec) : ''}</td><td data-l="Versione">${r.v ? r.v + (rif && +rif.v > +r.v ? ' (c’è la ' + rif.v + ')' : '') : '—'}</td><td class="acts">${acts(r)}</td></tr>`).join('') +
+    '</tbody></table></div>' : `<p class="mut">${empty}</p>`;
+}
+function paintRrq() {
+  if (!$('rrqPend')) return;
+  const pend = rrqs.filter(r => r.st === 'attesa'), ok = rrqs.filter(r => r.st === 'ok'), no = rrqs.filter(r => r.st === 'no' || r.st === 'rev');
+  nRrq = pend.length; badge();
+  $('rrqT').textContent = 'Rese di riferimento: richieste in attesa' + (pend.length ? ' (' + pend.length + ')' : '');
+  const has = !!(rif && rif.rese && rif.rese.length);
+  $('rrqPend').innerHTML = rqTable(pend, r => `<button data-q="ok" data-i="${r.id}" class="p"${has ? '' : ' disabled title="Prima salva la tua tabella"'}>Autorizza</button><button data-q="no" data-i="${r.id}" class="bad">Rifiuta</button>`, 'Nessuna richiesta in attesa.');
+  $('rrqOk').innerHTML = rqTable(ok, r => `<button data-q="rev" data-i="${r.id}">Ritira</button><button data-q="del" data-i="${r.id}" class="bad">Elimina</button>`, 'Ancora nessuna richiesta autorizzata.');
+  $('rrqNo').innerHTML = rqTable(no, r => `<button data-q="ok" data-i="${r.id}"${has ? '' : ' disabled'}>Autorizza</button><button data-q="del" data-i="${r.id}" class="bad">Elimina</button>`, 'Nessuna.');
+  const old = has ? ok.filter(r => +r.v !== +rif.v) : [];
+  $('rrqPush').hidden = !old.length; $('rrqPush').textContent = 'Invia la versione ' + (rif ? rif.v : '') + ' agli autorizzati (' + old.length + ')';
+}
+function give() { return { v: +rif.v, nt: rif.nt || '', rese: rif.rese }; }
+let armedQ = '';
+async function onRrq(e) {
+  const b = e.target.closest('button[data-q]'); if (!b) return;
+  const id = b.dataset.i, a = b.dataset.q, ref = doc(db, 'rrq', id);
+  try {
+    if (a === 'del') {
+      if (armedQ !== id) { armedQ = id; b.textContent = 'Tocca ancora'; setTimeout(() => { if (armedQ === id) { armedQ = ''; b.textContent = 'Elimina'; } }, 3000); return; }
+      armedQ = ''; await deleteDoc(ref); msg('Richiesta ' + shown(id) + ' eliminata.');
+    } else if (a === 'ok') {
+      if (!(rif && rif.rese && rif.rese.length)) { msg('Prima salva la tua tabella delle rese di riferimento.', true); return; }
+      await updateDoc(ref, { st: 'ok', dec: Timestamp.now(), ...give() }); msg('Richiesta ' + shown(id) + ' autorizzata (versione ' + rif.v + ').');
+    } else {
+      await updateDoc(ref, { st: a, dec: Timestamp.now(), rese: deleteField(), v: deleteField(), nt: deleteField() });
+      msg('Richiesta ' + shown(id) + (a === 'no' ? ' rifiutata.' : ' ritirata: la tabella è stata tolta dalla richiesta.'));
+    }
+    await loadRrq();
+  } catch (err) { msg('Operazione non riuscita: ' + (err.code || err.message), true); }
+}
+['rrqPend', 'rrqOk', 'rrqNo'].forEach(k => { $(k).onclick = onRrq; });
+$('rrqPush').onclick = async () => {
+  if (!(rif && rif.rese)) return;
+  $('rrqPush').disabled = true; let n = 0;
+  try { for (const r of rrqs.filter(r => r.st === 'ok' && +r.v !== +rif.v)) { await updateDoc(doc(db, 'rrq', r.id), { ...give(), up: Timestamp.now() }); n++; } msg('Versione ' + rif.v + ' inviata a ' + n + (n === 1 ? ' richiesta.' : ' richieste.') + ' Gli utenti la vedono con «Controlla aggiornamenti» o alla prossima apertura.'); }
+  catch (e) { msg('Invio interrotto dopo ' + n + ': ' + (e.code || e.message), true); }
+  $('rrqPush').disabled = false; await loadRrq();
+};

@@ -2,16 +2,17 @@
 GEST = 'SIR 245 Urban Mining'
 NEUTRE = False   # True con l'app 6.24.0 o successiva (Margine ok, Margine basso, In perdita, Prezzo limite)
 MERCATO = True   # borsa, cambio e notizie aggiornati da GitHub Actions (data/market.json)
-DATA = '30/11/2026'        # Informativa privacy (6.37.0: tolto il rimando al Garante; prima 25/11/2026)
-DATA_AVV = '30/11/2026'    # Avvertenze d'uso (6.37.0: tolte «Norme da rispettare», «nei limiti consentiti dalla legge», «restano salvi…» e «si applica la legge italiana»; prima 25/11/2026)
+DATA = '08/12/2026'        # Informativa privacy (6.45.0: richiesta delle rese di riferimento; 6.43.0: immagini di «Immagine» sul dispositivo; 6.37.0: tolto il rimando al Garante; prima 30/11/2026)
+DATA_AVV = '08/12/2026'    # Avvertenze d'uso (6.45.0: rese di riferimento; 30/11/2026, 6.37.0: tolte «Norme da rispettare», «nei limiti consentiti dalla legge», «restano salvi…» e «si applica la legge italiana»; prima 25/11/2026)
 
 PRIVACY = [
     ('In breve', '''<p><b>Ramometro non raccoglie dati personali.</b> Non chiede nome, email o telefono, non ha account e non usa cookie di profilazione né pubblicità.</p>
-<p>Calcoli, storico e impostazioni restano sul tuo dispositivo. Online passano solo la richiesta d’accesso (o la verifica di un codice d’invito) e alcuni contatori anonimi, senza nulla che permetta di riconoscerti.</p>'''),
+<p>Calcoli, storico e impostazioni restano sul tuo dispositivo. Online passano solo la richiesta d’accesso (o la verifica di un codice d’invito), l’eventuale richiesta delle rese di riferimento e alcuni contatori anonimi, senza nulla che permetta di riconoscerti.</p>'''),
     ('Chi gestisce l’app', f'''<p>Ramometro è sviluppata e gestita da <b>{GEST}</b>. Poiché l’app non raccoglie dati personali, non c’è un archivio di utenti a cui chiedere accesso o cancellazione. Per domande rivolgiti a chi ti ha dato il codice d’invito.</p>'''),
     ('Cosa resta sul tuo dispositivo', '''<p>L’app salva nella memoria del browser del tuo telefono o PC:</p>
 <ul><li>calcoli, storico e impostazioni;</li>
-<li>l’abilitazione ottenuta (richiesta approvata o codice d’invito), il codice casuale della richiesta e l’accettazione delle Avvertenze d’uso;</li>
+<li>le immagini che apri con «Immagine» per tenerle a vista mentre scrivi, che si cancellano da sole dopo 24 ore;</li>
+<li>l’abilitazione ottenuta (richiesta approvata o codice d’invito), il codice casuale della richiesta (e di quella delle rese di riferimento, se la fai) e l’accettazione delle Avvertenze d’uso;</li>
 <li>un promemoria che evita di contare due volte lo stesso giorno o mese nelle statistiche;</li>
 <li>una copia dell’app, per usarla anche senza rete.</li></ul>
 <p>Sono strumenti tecnici necessari al funzionamento: non richiedono consenso e nessuno li legge a distanza. Le copie di sicurezza che scarichi (Menu › I miei dati › Esporta e recupera) sono file tuoi e restano dove li salvi.</p>
@@ -23,6 +24,7 @@ PRIVACY = [
 <p>Il gestore approva o rifiuta la richiesta, oppure l’app la approva da sola se il gestore ha scelto l’approvazione automatica. <b>Il gestore non sa chi sei</b>: se vuoi, puoi mostrargli di persona il codice della tua richiesta.</p>
 <p>In alternativa puoi usare un codice d’invito ricevuto dal gestore: il sistema conta solo <b>quante volte</b> è stato attivato, senza registrare chi lo usa.</p>
 <p>Quando c’è rete, l’app controlla che l’accesso sia ancora attivo. Se il gestore lo ritira, l’app si blocca su questo dispositivo, ma i dati restano qui e si possono sempre esportare. Le richieste restano nel database finché il gestore non le cancella.</p>'''),
+    ('Rese di riferimento', '''<p>Se chiedi le rese di riferimento dall’app (Le mie rese › Rese di riferimento), la richiesta contiene solo un nuovo codice casuale, diverso da quello dell’accesso, e la data. Quando il gestore la autorizza, copia nella richiesta la sua tabella di rese, che l’app legge con quel codice. Le rese importate restano sul tuo dispositivo. Le richieste restano nel database finché il gestore non le cancella.</p>'''),
     ('Statistiche anonime', '''<p>Per sapere quanto viene usata l’app, ogni dispositivo aggiunge 1 ad alcuni contatori comuni:</p>
 <ul><li>aperture, dispositivi attivi nel giorno e nel mese, nuove attivazioni;</li>
 <li>calcoli fatti per tipo, esiti del calcolo, salvataggi, copie del riepilogo e stampe;</li>
@@ -33,7 +35,7 @@ PRIVACY = [
     ('Servizi tecnici di altri', '''<p>Come ogni sito, Ramometro passa da fornitori tecnici che ricevono l’indirizzo IP del tuo dispositivo per consegnare i dati. Noi non lo riceviamo e non lo conserviamo.</p>
 <div class="tw"><table><thead><tr><th>Servizio</th><th>A cosa serve</th><th>Cosa riceve</th><th>Informativa</th></tr></thead><tbody>
 <tr><td>GitHub Pages (GitHub)</td><td>ospita il sito sir245cu.github.io</td><td>indirizzo IP, che GitHub registra per sicurezza (<a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages" target="_blank" rel="noopener">dettagli</a>)</td><td><a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHub General Privacy Statement</a></td></tr>
-<tr><td>Google Firebase, Cloud Firestore (Google)</td><td>richieste d’accesso, codici d’invito e contatori anonimi</td><td>indirizzo IP durante il collegamento</td><td><a href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener">Privacy and Security in Firebase</a></td></tr>
+<tr><td>Google Firebase, Cloud Firestore (Google)</td><td>richieste d’accesso, codici d’invito, richieste delle rese di riferimento e contatori anonimi</td><td>indirizzo IP durante il collegamento</td><td><a href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener">Privacy and Security in Firebase</a></td></tr>
 </tbody></table></div>
 <p>I caratteri del testo e le librerie per leggere PDF ed Excel sono ospitati sul sito stesso: il browser non li scarica da altri. {MKT}</p>'''),
     ('Cosa non facciamo', '''<ul><li>Nessun account, nessuna email, nessun nome o numero di telefono.</li>
@@ -57,6 +59,8 @@ AVVERTENZE = [
 <li>stagnatura, schermi, armature, isolanti e riempitivi diversi da quelli previsti;</li>
 <li>umidità, sporco, olio, sfridi e perdite di lavorazione.</li></ul>
 <p>Le stime da foto e le letture automatiche, dove presenti, possono sbagliare. Pesa il materiale con una bilancia affidabile e verifica sempre di persona.</p>'''),
+    ('Rese di riferimento', '''<p>Le rese di riferimento, che il gestore può fornire su richiesta e con la sua autorizzazione, sono valori indicativi ricavati da cavi misurati: <b>non sono garantite</b> e il tuo cavo può rendere di più o di meno. Non sono un consiglio di acquisto o di vendita: ogni decisione e responsabilità resta tua. Prima di un lotto importante controllale con una prova di spellatura.</p>
+<p>Sono per il tuo uso personale: non vanno cedute, vendute o pubblicate. Il gestore può aggiornarle, sospenderle, ritirarne l’autorizzazione o cambiarne le condizioni (anche economiche) in qualsiasi momento. Le rese già importate restano sul tuo dispositivo come tue rese: puoi cambiarle o cancellarle.</p>'''),
     ('Prezzi e dati di mercato', '''<p>Quotazioni del rame (LME e altre borse), cambi, listini dei rottami e prezzi degli annunci vengono da <b>fonti di terzi</b>: possono essere in ritardo, incompleti o sbagliati, e cambiano di continuo. {AGG}</p>
 <p>Non sono offerte: il prezzo vero lo fa chi compra il tuo rame, al momento della consegna, secondo qualità, quantità e condizioni di mercato.</p>'''),
     ('Browser', '''<p>Ramometro funziona con Chrome, Edge, Safari, Samsung Internet e Firefox aggiornati. Con browser più vecchi può perdere colori o funzioni. Non usarla dentro il browser interno di altre app (WhatsApp, Facebook, Instagram, Telegram) né in navigazione privata: lì dati e accesso possono andare persi.</p>'''),

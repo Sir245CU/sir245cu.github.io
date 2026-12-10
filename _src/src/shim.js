@@ -197,6 +197,7 @@
 .rmMut{color:var(--muted,#566b70);font-size:.9em}\
 .rmWm{display:block;height:36px}.rmWm svg{height:100%;width:auto;display:block}\
 .rmBrwL{margin-top:6px}\
+.rmInsL{margin:2px 0 0}.rmIns{margin:6px 0 0;padding:10px 12px;border-radius:12px;background:var(--tint,#eef5f3);font-size:.95em}.rmIns p{margin:0 0 8px}.rmIns[hidden]{display:none}\
 .rmWarn{margin:8px 0;padding:10px 12px;border-radius:10px;background:#fff4d6;color:#5a4300;border:1.5px solid #e2b23a;font-weight:600}\
 .rmWarn[hidden]{display:none}\
 .rmBrwBar{position:fixed;left:8px;right:8px;top:8px;z-index:2147483000;display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:#fff4d6;color:#5a4300;border:1.5px solid #e2b23a;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.2)}\
@@ -297,6 +298,42 @@
     var C = W.CSS; if (!(C && C.supports && C.supports('inset', '0'))) return 'old';
     return '';
   }
+  /* 6.44.0: «Come installarla come app» (OK del gestore dell'08/12/2026). Passaggi per il browser in uso; con Chrome, Edge e
+     Samsung Internet anche «Installa ora» (beforeinstallprompt). Su iPhone l'app installata ha dati suoi: si avvisa. */
+  var INS = {
+    ios: 'Su iPhone e iPad: in Safari tocca Condividi (il quadrato con la freccia in su), poi «Aggiungi alla schermata Home». In Chrome per iPhone: Condividi nella barra dell’indirizzo, poi «Aggiungi alla schermata Home».',
+    iosN: 'Su iPhone e iPad l’app installata ha dati suoi, separati dal browser: installala prima di chiedere l’accesso, oppure porta i dati con una copia su file.',
+    samsung: 'In Samsung Internet tocca il menu ☰ in basso, poi «Aggiungi pagina a» e «Schermata Home».',
+    ffa: 'In Firefox tocca il menu ⋮, poi «Installa» (o «Aggiungi a schermata Home»).',
+    android: 'In Chrome tocca il menu ⋮ in alto a destra, poi «Installa app» (o «Aggiungi a schermata Home»). In Edge: menu ··· in basso, poi «Aggiungi al telefono».',
+    edge: 'In Edge: menu ··· in alto a destra, poi «App» e «Installa questo sito come app».',
+    chrome: 'In Chrome: l’icona Installa nella barra dell’indirizzo (un monitor con la freccia), oppure menu ⋮, «Trasmetti, salva e condividi» e «Installa pagina come app».',
+    mac: 'In Safari su Mac: menu File, poi «Aggiungi al Dock».',
+    ffpc: 'Firefox per computer non installa le app: usa Chrome o Edge, oppure salva l’indirizzo tra i preferiti.',
+    done: 'Ramometro è già installato come app su questo dispositivo: aprilo dall’icona.',
+    after: 'Poi apri Ramometro dall’icona, come un’app: si aggiorna da solo.'
+  };
+  function insKind() {
+    var u = navigator.userAgent || '', ios = /iPhone|iPad|iPod/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1);
+    try { if ((W.matchMedia && W.matchMedia('(display-mode: standalone)').matches) || navigator.standalone) return 'done'; } catch (e) {}
+    if (ios) return 'ios';
+    if (/Android/.test(u)) return /SamsungBrowser/.test(u) ? 'samsung' : /Firefox/.test(u) ? 'ffa' : 'android';
+    if (/Edg\//.test(u)) return 'edge';
+    if (/Firefox/.test(u)) return 'ffpc';
+    if (/Chrome\//.test(u)) return 'chrome';
+    if (/Safari\//.test(u) && /Macintosh/.test(u)) return 'mac';
+    return 'chrome';
+  }
+  W.addEventListener('beforeinstallprompt', function (e) { try { e.preventDefault(); } catch (x) {} W.__RMBIP = e; insPaint(); });
+  W.addEventListener('appinstalled', function () { W.__RMBIP = null; insPaint(); });
+  function insPaint() {
+    var p = D.getElementById('rmIns'); if (!p) return;
+    var k = insKind();
+    D.getElementById('rmInsT').textContent = INS[k];
+    var n = D.getElementById('rmInsN'); n.textContent = k === 'ios' ? INS.iosN : k === 'done' || k === 'ffpc' ? '' : INS.after; n.hidden = !n.textContent;
+    D.getElementById('rmInsGo').hidden = !(W.__RMBIP && k !== 'done');
+  }
+  W.__RMINS = { kind: insKind, text: INS };
   function brwShow() {
     var k = brw(); if (!k) return;
     var w = D.getElementById('rmBrwW'); if (w) { w.textContent = BRWM[k]; w.hidden = false; }
@@ -333,6 +370,8 @@
       '<p class="rmLinks"><button type="button" class="rmL" id="rmToCode">Ho già un codice</button><button type="button" class="rmL" id="rmToReq" hidden>Chiedi l’accesso</button></p>' +
       '<p class="rmMut">Non chiediamo nome, email o telefono: i tuoi dati restano su questo dispositivo.</p>' +
       '<p class="rmMut rmBrwL">Funziona con Chrome, Edge, Safari, Samsung Internet e Firefox aggiornati. Aprila dall’icona o dal link ricevuto, non dentro WhatsApp o Facebook.</p>' +
+      '<p class="rmMut rmInsL"><button type="button" class="rmL" id="rmInsB" aria-expanded="false" aria-controls="rmIns">Come installarla come app</button></p>' +
+      '<div class="rmIns" id="rmIns" hidden><p id="rmInsT"></p><button type="button" class="rmB rmP" id="rmInsGo" hidden>Installa ora</button><p class="rmMut" id="rmInsN"></p></div>' +
       '</div></div>');
     D.body.appendChild(gate);
     var inp = D.getElementById('rmCode');
@@ -343,6 +382,8 @@
     D.getElementById('rmChk').addEventListener('click', function () { poll2(true); });
     D.getElementById('rmGo').addEventListener('click', function () { activate(norm(inp.value)); });
     D.getElementById('rmToCode').addEventListener('click', function () { mode('code'); });
+    D.getElementById('rmInsB').addEventListener('click', function () { var p = D.getElementById('rmIns'), o = p.hidden; p.hidden = !o; this.setAttribute('aria-expanded', String(o)); if (o) insPaint(); });
+    D.getElementById('rmInsGo').addEventListener('click', function () { var e = W.__RMBIP; if (!e) return; try { e.prompt(); (e.userChoice || Promise.resolve()).then(function () { W.__RMBIP = null; insPaint(); }); } catch (x) {} });
     D.getElementById('rmToReq').addEventListener('click', function () { var q = LS.j('rm_req'); mode(q && q.st === 'attesa' ? 'wait' : 'req'); });
     D.getElementById('rmDl').addEventListener('click', function () { var b = D.getElementById('bkDl'); if (b) b.click(); });
   }
@@ -376,6 +417,41 @@
     LS.s('rm_inv', JSON.stringify(rec)); LS.s('rm_was', '1'); LS.d('rm_req');
     if (first) { bump('nuovi'); bump('mnew'); }
   }
+  /* 6.45.0: rese di riferimento su richiesta. La richiesta ha solo un codice casuale e l'ora (regole: rrq); il gestore la autorizza
+     dall'area riservata copiando la sua tabella dentro la richiesta, oppure la rifiuta o la revoca. L'app legge solo la propria. */
+  function valX(v) {
+    if (!v) return null;
+    if ('arrayValue' in v) return (v.arrayValue.values || []).map(valX);
+    if ('mapValue' in v) { var o = {}, f = v.mapValue.fields || {}; for (var k in f) o[k] = valX(f[k]); return o; }
+    if ('nullValue' in v) return null;
+    return val(v);
+  }
+  function fsGetX(path) {
+    return fetch(API + ROOT + '/' + path + '?key=' + KEY, { cache: 'no-store', credentials: 'omit' }).then(function (r) {
+      if (r.status === 404) return null;
+      if (!r.ok) { var e = new Error('HTTP ' + r.status); e.status = r.status; throw e; }
+      return r.json().then(function (j) { var o = {}, f = j.fields || {}; for (var k in f) o[k] = valX(f[k]); return o; });
+    });
+  }
+  W.__RRQ = {
+    st: function () { return LS.j('rm_rrq'); },
+    code: function () { var q = LS.j('rm_rrq'); return q && q.id ? shown(q.id) : ''; },
+    ask: function () {
+      var q = LS.j('rm_rrq'); if (q && q.st === 'attesa') return Promise.resolve(q);
+      var id = rid();
+      return fsCommit([{ update: { name: ROOT + '/rrq/' + id, fields: { st: { stringValue: 'attesa' } } }, updateTransforms: [{ fieldPath: 'at', setToServerValue: 'REQUEST_TIME' }], currentDocument: { exists: false } }])
+        .then(function () { var r = { id: id, st: 'attesa', t: Date.now() }; LS.s('rm_rrq', JSON.stringify(r)); return r; });
+    },
+    check: function () {
+      var q = LS.j('rm_rrq'); if (!q || !q.id) return Promise.resolve(null);
+      return fsGetX('rrq/' + q.id).then(function (d) {
+        if (!d) q.st = 'gone'; else { q.st = d.st || 'attesa'; q.v = +d.v || 0; q.dec = d.dec || 0; q.n = (d.rese || []).length; q.nt = typeof d.nt === 'string' ? d.nt.slice(0, 200) : ''; }
+        q.ck = Date.now(); LS.s('rm_rrq', JSON.stringify(q));
+        return { q: q, rows: d && d.st === 'ok' && Array.isArray(d.rese) ? d.rese : [] };
+      });
+    },
+    drop: function () { LS.d('rm_rrq'); }
+  };
   function ask() {
     var last = LS.j('rm_req');
     if (last && last.st === 'no' && Date.now() - (last.t || 0) < 10 * 6e4) { say('Puoi chiedere di nuovo tra qualche minuto.', 'bad'); return; }
@@ -467,7 +543,7 @@
       '<div class="rmRow"><a class="rmB" href="privacy.html" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">Informativa privacy</a><a class="rmB" href="avvertenze.html" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">Avvertenze d’uso</a></div>' +
       '<p class="rmMut">' + (v && (v.c || v.r) ? 'Accesso attivo dal ' + fdate(v.t) + (v.r ? ' (richiesta ' + shown(v.r) + ').' : ' (codice d’invito).') : 'Accesso non ancora attivo.') + '</p>' +
       '<h3>Cosa fare</h3><ol><li>Leggi l’<b>Informativa privacy</b> per sapere cosa resta sul dispositivo e cosa no.</li><li>Leggi le <b>Avvertenze d’uso</b>: limiti delle stime, norme su rifiuti e provenienza del materiale, responsabilità.</li><li>Per non perdere i dati: Menu › I miei dati › <b>Esporta e recupera</b> › <b>Scarica un file</b>.</li></ol>' +
-      '<h3>Poi</h3><ul><li>L’accesso si chiede dall’app ed è approvato dal gestore, che non sa chi sei: vede solo il codice casuale della richiesta e le risposte facoltative.</li><li>L’app conta solo numeri totali (aperture, calcoli, salvataggi), senza sapere chi sei.</li><li>Le funzioni AI qui non ci sono: sono solo nella versione su claude.ai.</li><li>Cancellare i dati del sito dal browser cancella tutto quello che l’app ha salvato qui.</li></ul>';
+      '<h3>Poi</h3><ul><li>L’accesso si chiede dall’app ed è approvato dal gestore, che non sa chi sei: vede solo il codice casuale della richiesta e le risposte facoltative.</li><li>L’app conta solo numeri totali (aperture, calcoli, salvataggi), senza sapere chi sei.</li><li>Le rese di riferimento si chiedono da Le mie rese: la richiesta ha solo un codice casuale e la data, e il gestore la deve autorizzare. Sono valori indicativi, per il tuo uso.</li><li>Le funzioni AI qui non ci sono: sono solo nella versione su claude.ai.</li><li>Cancellare i dati del sito dal browser cancella tutto quello che l’app ha salvato qui.</li></ul>';
   }
   function openLegal() {
     addCss();
@@ -544,7 +620,7 @@
   }
 
   /* ---------- 11 · funzioni che usano l'AI: etichetta «solo su claude.ai» ---------- */
-  var AISEL = '#srBtn,#sqGo,#fsOpen,#vvKm,[data-dlkm],#imLnkGo,#imVoice,#imImgT,#imCabT,#rfGo';   // 1.11.1: anche «Scritta sul cavo»
+  var AISEL = '#srBtn,#sqGo,#fsOpen,#vvKm,[data-dlkm],#imLnkGo,#imVoice,#imImgT,#imCabT,#rfGo,#ivAi';   // 1.11.1: anche «Scritta sul cavo»; 6.43.0: «Leggi con l’AI» dell’Immagine
   function aiMark() {
     var L = D.querySelectorAll(AISEL), t = TT('solo su claude.ai');
     for (var i = 0; i < L.length; i++) if (L[i].getAttribute('data-rmai') !== t) { L[i].setAttribute('data-rmai', t); L[i].classList.add('rmAiB'); }

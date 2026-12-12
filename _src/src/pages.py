@@ -2,7 +2,7 @@
 GEST = 'SIR 245 Urban Mining'
 NEUTRE = False   # True con l'app 6.24.0 o successiva (Margine ok, Margine basso, In perdita, Prezzo limite)
 MERCATO = True   # borsa, cambio e notizie aggiornati da GitHub Actions (data/market.json)
-DATA = '08/12/2026'        # Informativa privacy (6.45.0: richiesta delle rese di riferimento; 6.43.0: immagini di «Immagine» sul dispositivo; 6.37.0: tolto il rimando al Garante; prima 30/11/2026)
+DATA = '12/12/2026'        # Informativa privacy (1.12.1: nome del tasto «Richiedi la tabella a SIR 245 Urban Mining», OK del gestore del 12/12/2026; 08/12/2026, 6.45.0: richiesta delle rese di riferimento; 6.43.0: immagini di «Immagine» sul dispositivo; 6.37.0: tolto il rimando al Garante; prima 30/11/2026)
 DATA_AVV = '08/12/2026'    # Avvertenze d'uso (6.45.0: rese di riferimento; 30/11/2026, 6.37.0: tolte «Norme da rispettare», «nei limiti consentiti dalla legge», «restano salvi…» e «si applica la legge italiana»; prima 25/11/2026)
 
 PRIVACY = [
@@ -24,7 +24,7 @@ PRIVACY = [
 <p>Il gestore approva o rifiuta la richiesta, oppure l’app la approva da sola se il gestore ha scelto l’approvazione automatica. <b>Il gestore non sa chi sei</b>: se vuoi, puoi mostrargli di persona il codice della tua richiesta.</p>
 <p>In alternativa puoi usare un codice d’invito ricevuto dal gestore: il sistema conta solo <b>quante volte</b> è stato attivato, senza registrare chi lo usa.</p>
 <p>Quando c’è rete, l’app controlla che l’accesso sia ancora attivo. Se il gestore lo ritira, l’app si blocca su questo dispositivo, ma i dati restano qui e si possono sempre esportare. Le richieste restano nel database finché il gestore non le cancella.</p>'''),
-    ('Rese di riferimento', '''<p>Se chiedi le rese di riferimento dall’app (Le mie rese › Rese di riferimento), la richiesta contiene solo un nuovo codice casuale, diverso da quello dell’accesso, e la data. Quando il gestore la autorizza, copia nella richiesta la sua tabella di rese, che l’app legge con quel codice. Le rese importate restano sul tuo dispositivo. Le richieste restano nel database finché il gestore non le cancella.</p>'''),
+    ('Rese di riferimento', '''<p>Se chiedi le rese di riferimento dall’app (tasto «Richiedi la tabella a SIR 245 Urban Mining», in Le mie rese), la richiesta contiene solo un nuovo codice casuale, diverso da quello dell’accesso, e la data. Quando il gestore la autorizza, copia nella richiesta la sua tabella di rese, che l’app legge con quel codice. Le rese importate restano sul tuo dispositivo. Le richieste restano nel database finché il gestore non le cancella.</p>'''),
     ('Statistiche anonime', '''<p>Per sapere quanto viene usata l’app, ogni dispositivo aggiunge 1 ad alcuni contatori comuni:</p>
 <ul><li>aperture, dispositivi attivi nel giorno e nel mese, nuove attivazioni;</li>
 <li>calcoli fatti per tipo, esiti del calcolo, salvataggi, copie del riepilogo e stampe;</li>

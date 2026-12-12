@@ -99,10 +99,10 @@ async def main():
         chk('en: titolo della Guida', 'Reference yields' in await ev("()=>window.__I18N.T('<span class=\"gtt\"><b>Rese di riferimento</b><small>Somma e storico</small></span>')"))
         await c.close()
         pg = await b.new_page()
-        for pth, w in [('privacy.html', 'un nuovo codice casuale, diverso da quello dell’accesso'), ('avvertenze.html', 'non sono garantite')]:
+        for pth, w, dd in [('privacy.html', 'un nuovo codice casuale, diverso da quello dell’accesso', '12/12/2026'), ('avvertenze.html', 'non sono garantite', '08/12/2026')]:
             await pg.goto(URL + pth); await pg.wait_for_timeout(400)
             t = await pg.evaluate("()=>document.body.innerText")
-            chk('%s: sezione «Rese di riferimento» e data 08/12/2026' % pth, 'Rese di riferimento' in t and w in t and '08/12/2026' in t, t[:200])
+            chk('%s: sezione «Rese di riferimento» e data %s' % (pth, dd), 'Rese di riferimento' in t and w in t and dd in t and ('privacy' not in pth or 'Richiedi la tabella a SIR 245 Urban Mining' in t), t[:200])
         sw = await pg.evaluate("()=>fetch('sw.js').then(function(r){return r.text()})")
         chk('service worker: l’area riservata non passa dalla cache dell’app', '/admin' in sw, sw[-300:])
         await b.close()

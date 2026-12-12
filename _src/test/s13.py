@@ -2,7 +2,7 @@
 import asyncio, sys, json, re, time, os
 from urllib.parse import urlparse
 from playwright.async_api import async_playwright
-URL, OUT = sys.argv[1], sys.argv[2]
+URL, OUT = (sys.argv[1], sys.argv[2]) if __name__ == '__main__' else (None, None)
 INV = json.dumps({'c': 'ABCD-2345', 't': int(time.time() * 1000), 'a': '2026-11-20', 'ok': True})
 SPL = "(()=>{var s=document.getElementById('spl');if(s&&!s.hidden){var b=s.querySelector('[data-splic=completa]')||s.querySelector('button');b&&b.click()}})()"
 RRQ = {}
@@ -34,7 +34,7 @@ async def run(p, w, h, mob, tag):
     pg = await c.new_page(); ev = pg.evaluate
     await pg.goto(URL); await pg.wait_for_timeout(2500); await ev(SPL); await pg.wait_for_timeout(800)
     await ev("()=>window.__MR.open()"); await pg.wait_for_timeout(500)
-    await ev("()=>document.getElementById('rrqE').scrollIntoView({block:'center'})"); await pg.wait_for_timeout(300)
+    await ev("()=>(document.getElementById('rrqE')||document.getElementById('rrqOpen')).scrollIntoView({block:'center'})"); await pg.wait_for_timeout(300)
     await pg.screenshot(path=f'{OUT}/{tag}-1-le-mie-rese.png')
     await ev("()=>document.getElementById('rrqOpen').click()"); await pg.wait_for_timeout(600)
     await pg.screenshot(path=f'{OUT}/{tag}-2-note-e-richiesta.png')
@@ -51,4 +51,5 @@ async def main():
     async with async_playwright() as p:
         await run(p, 390, 844, True, 'telefono')
         await run(p, 1280, 860, False, 'pc')
-asyncio.run(main())
+if __name__ == '__main__':
+    asyncio.run(main())

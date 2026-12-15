@@ -202,6 +202,8 @@
 .rmWarn[hidden]{display:none}\
 .rmBrwBar{position:fixed;left:8px;right:8px;top:8px;z-index:2147483000;display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:#fff4d6;color:#5a4300;border:1.5px solid #e2b23a;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.2)}\
 .rmBrwBar span{flex:1}.rmBrwBar button{min-width:36px;min-height:36px;border:0;background:none;font-size:22px;color:inherit;cursor:pointer}\
+.rmUpd{background:var(--tint,#e4f1ef);color:var(--ink,#142326);border-color:var(--accent,#0f6e66);align-items:center}\
+.rmUpd .rmUpdGo{min-height:40px;padding:0 16px;border-radius:10px;background:var(--accent,#0f6e66);color:var(--accent-ink,#fff);font:inherit;font-size:15px;font-weight:700}\
 .rmRow{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px}\
 .rmB{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line,#d5dee1);background:var(--surface,#fff);color:var(--ink,#142326);font:inherit;font-weight:600;cursor:pointer;transition:background .15s,border-color .15s}\
 .rmB:hover:not(:disabled){border-color:var(--accent,#0f6f66);background:var(--tint,#e4f1ef)}\
@@ -343,6 +345,30 @@
     b.querySelector('span').textContent = BRWM[k]; b.querySelector('button').addEventListener('click', function () { b.remove(); });
     D.body.appendChild(b);
   }
+  /* 1.13.1: versione nuova disponibile. La pagina conosce il suo numero di build (W.__BUILD, messo da build.py);
+     version.json dice quello pubblicato. Controllo all'avvio, quando l'app torna in primo piano e ogni 30 minuti. */
+  var updT = 0, updOn = false;
+  function updCheck(force) {
+    if (updOn || !W.__BUILD || !W.fetch || !/^https?:$/.test(location.protocol)) return;
+    var now = Date.now(); if (!force && now - updT < 60000) return; updT = now;
+    W.fetch('version.json?t=' + now, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (j && j.b && j.b !== W.__BUILD) updShow();
+    }).catch(function () {});
+  }
+  function updShow() {
+    if (updOn) return; updOn = true;
+    var b = el('<div class="rmBrwBar rmUpd" id="rmUpd" role="status" data-nt><span></span><button type="button" class="rmUpdGo"></button><button type="button" class="rmUpdX">×</button></div>');
+    function txt() { b.querySelector('span').textContent = TT('È disponibile una versione nuova di Ramometro.'); b.querySelector('.rmUpdGo').textContent = TT('Aggiorna'); b.querySelector('.rmUpdX').setAttribute('aria-label', TT('Chiudi')); }
+    txt(); try { W.__I18N && W.__I18N.onLang && W.__I18N.onLang(txt); } catch (e) {}
+    b.querySelector('.rmUpdGo').addEventListener('click', function () {
+      var go = function () { try { location.reload(); } catch (e) {} };
+      try { if (navigator.serviceWorker) navigator.serviceWorker.getRegistration().then(function (r) { return r && r.update(); }).then(go, go); else go(); } catch (e) { go(); }
+      setTimeout(go, 2500);
+    });
+    b.querySelector('.rmUpdX').addEventListener('click', function () { b.remove(); });
+    D.body.appendChild(b);
+  }
+  W.__RMUPD = { check: updCheck, show: updShow };
   function say(t, cls) { var m = D.getElementById('rmGateM'); if (m) { m.textContent = t || ''; m.className = 'rmMsg' + (cls ? ' ' + cls : ''); } }
   function buildGate() {
     gate = el('<div class="rmOv" id="rmGate" role="dialog" aria-modal="true" aria-labelledby="rmGateT"><div class="rmCard">' +
@@ -639,10 +665,11 @@
     else if (q && q.st === 'no') mode('no');
     else mode(LS.g('rm_was') ? 'off' : 'req');
     setTimeout(brwShow, 600);
+    setTimeout(function () { updCheck(true); }, 4000); setInterval(function () { if (D.visibilityState === 'visible') updCheck(true); }, 30 * 60000);
   }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', start); else start();
   W.addEventListener('online', recheck);
-  D.addEventListener('visibilitychange', function () { if (D.visibilityState === 'visible') recheck(); });
+  D.addEventListener('visibilitychange', function () { if (D.visibilityState === 'visible') { recheck(); updCheck(); } });
 
   /* PWA */
   if ('serviceWorker' in navigator && location.protocol === 'https:') W.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });

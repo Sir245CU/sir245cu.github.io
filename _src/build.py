@@ -213,7 +213,11 @@ INS_P = [("Ramometro si può installare come un’app, con la sua icona e senza 
          ("I dati sono quelli del browser con cui l’hai installata. Su <b>iPhone e iPad</b> invece l’app installata ha dati suoi: installala prima di chiedere l’accesso, oppure porta i dati con <b>Copia di sicurezza</b> › «Scarica un file» e «Carica da un file». I passaggi per il tuo browser sono anche nella pagina d’accesso, in «Come installarla come app».",
           "The data are those of the browser you installed it from. On <b>iPhone and iPad</b>, however, the installed app has its own data: install it before requesting access, or bring the data over with <b>Safety copy</b> › «Download a file» and «Load from a file». The steps for your browser are also on the access page, under «How to install it as an app».",
           "I dati i xe cueli del browser co cui te ła ghe instałà. Su <b>iPhone e iPad</b> invese l’app instałà ła ga i so dati: instałeła prima de domandar l’acesso, opure porta i dati co <b>Copia de sicuresa</b> › «Scarica un file» e «Carica da un file». I pasàji par el to browser i xe anca inte ła pàjina de l’acesso, in «Come instałarla come app».")]
-must("{g:'App',t:'Browser consigliati',", "{g:'App',t:'Installarla come app',k:'installa app icona schermata home android iphone ipad pc chrome edge safari samsung aggiungi',h:'" + ''.join('<p>' + x[0] + '</p>' for x in INS_P) + "'},{g:'App',t:'Browser consigliati',")
+INS_P += [("Quando esce una versione nuova, in alto compare «È disponibile una versione nuova di Ramometro»: tocca <b>Aggiorna</b>. Se la chiudi con ×, la versione nuova arriva alla prossima apertura.",
+           "When a new version comes out, «A new version of Ramometro is available» appears at the top: tap <b>Update</b>. If you close it with ×, the new version arrives the next time you open the app.",
+           "Cuando che vien fora na version nova, in alto se vede «Ghe xe na version nova de Ramometro»: toca <b>Ajorna</b>. Se te ła sari co ×, ła version nova ła riva ła prossima volta che te verzi l’app.")]   # 1.13.1
+WEB9 += [r9("È disponibile una versione nuova di Ramometro.", "A new version of Ramometro is available.", "Ghe xe na version nova de Ramometro.")]   # 1.13.1
+must("{g:'App',t:'Browser consigliati',", "{g:'App',t:'Installarla come app',k:'installa app icona schermata home android iphone ipad pc chrome edge safari samsung aggiungi versione nuova aggiorna',h:'" + ''.join('<p>' + x[0] + '</p>' for x in INS_P) + "'},{g:'App',t:'Browser consigliati',")
 WEB9 += [r9(*x) for x in INS_P] + [r9('<span class="gtt"><b>Installarla come app</b><small>App</small></span>', '<span class="gtt"><b>Installing it as an app</b><small>App</small></span>', '<span class="gtt"><b>Instałarla come app</b><small>App</small></span>')]
 # 6.45.0: Guida «Rese di riferimento» (solo web, la funzione c'è solo qui), prima di «Le mie rese»
 def n9(it, en, vec):   # le cifre diventano {0}, {1}… come nelle chiavi del dizionario dell'app
@@ -240,7 +244,11 @@ must("try{Object.assign(CORE.vec,", "try{Object.assign(CORE.vec," + json.dumps({
 k = s.index('["Prossimo cavo",')
 s = s[:k] + ''.join(json.dumps(r[:2], ensure_ascii=False) + ',\n' for r in ROWS) + s[k:]   # 6.30.0: il dizionario dell'app ha due colonne [it, en]; il veneto va in CORE.vec
 
+# 1.13.1: numero di build nella pagina e in version.json (avviso «versione nuova disponibile» del livello web)
+BID = hashlib.sha1(s.encode()).hexdigest()[:10]
+must("window.__ENV='prod';", "window.__ENV='prod';window.__BUILD='" + BID + "';")
 open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(s)
+json.dump({'b': BID, 'v': (re.search(r"window.__REL='([^']*)'", s) or [None, ''])[1]}, open(os.path.join(out, 'version.json'), 'w'))
 
 # 9 · pagine: informativa, avvertenze, area riservata; dati di mercato di partenza per GitHub Actions
 pages.NEUTRE = "'MARGINE OK'" in s
@@ -269,7 +277,8 @@ open(os.path.join(out, 'sw.js'), 'w').write("""const C='rm-%s';const F=%s;
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!=='GET'||u.origin!==location.origin||/\\/admin[^/]*$/.test(u.pathname))return;
-e.respondWith(fetch(r).then(x=>{if(x.ok){const y=x.clone();caches.open(C).then(c=>c.put(r,y))}return x}).catch(()=>caches.match(r).then(x=>x||caches.match('index.html'))))});
+const d=r.mode==='navigate'||/(\\/|\\.html|version\\.json)$/.test(u.pathname);
+e.respondWith(fetch(d?new Request(u.href,{cache:'no-cache',credentials:'same-origin'}):r).then(x=>{if(x.ok){const y=x.clone();caches.open(C).then(c=>c.put(r,y))}return x}).catch(()=>caches.match(r).then(x=>x||caches.match('index.html'))))});
 """ % (ver, json.dumps(pre)))
 open(os.path.join(out, '.nojekyll'), 'w').write('')
 print('ok', out, len(s), 'byte · icone', [i['src'] for i in icons], '· font', len(glob.glob(os.path.join(out, 'fonts/*.woff2'))))

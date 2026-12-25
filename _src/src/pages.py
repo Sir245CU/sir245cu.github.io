@@ -2,7 +2,7 @@
 GEST = 'SIR 245 Urban Mining'
 NEUTRE = False   # True con l'app 6.24.0 o successiva (Margine ok, Margine basso, In perdita, Prezzo limite)
 MERCATO = True   # borsa, cambio e notizie aggiornati da GitHub Actions (data/market.json)
-DATA = '12/12/2026'        # Informativa privacy (1.12.1: nome del tasto «Richiedi la tabella a SIR 245 Urban Mining», OK del gestore del 12/12/2026; 08/12/2026, 6.45.0: richiesta delle rese di riferimento; 6.43.0: immagini di «Immagine» sul dispositivo; 6.37.0: tolto il rimando al Garante; prima 30/11/2026)
+DATA = '25/12/2026'        # Informativa privacy (1.19.0: annunci valutati e «Condividi»; 12/12/2026, 1.12.1: nome del tasto «Richiedi la tabella a SIR 245 Urban Mining», OK del gestore del 12/12/2026; 08/12/2026, 6.45.0: richiesta delle rese di riferimento; 6.43.0: immagini di «Immagine» sul dispositivo; 6.37.0: tolto il rimando al Garante; prima 30/11/2026)
 DATA_AVV = '08/12/2026'    # Avvertenze d'uso (6.45.0: rese di riferimento; 30/11/2026, 6.37.0: tolte «Norme da rispettare», «nei limiti consentiti dalla legge», «restano salvi…» e «si applica la legge italiana»; prima 25/11/2026)
 
 PRIVACY = [
@@ -12,6 +12,7 @@ PRIVACY = [
     ('Cosa resta sul tuo dispositivo', '''<p>L’app salva nella memoria del browser del tuo telefono o PC:</p>
 <ul><li>calcoli, storico e impostazioni;</li>
 <li>le immagini che apri con «Immagine» per tenerle a vista mentre scrivi, che si cancellano da sole dopo 24 ore;</li>
+<li>gli annunci che segni in «Annunci valutati»: link, titolo, data, prezzo e risultato, nessun dato del venditore. Se l’annuncio arriva da «Condividi» di Android, il link lo legge l’app sul dispositivo;</li>
 <li>l’abilitazione ottenuta (richiesta approvata o codice d’invito), il codice casuale della richiesta (e di quella delle rese di riferimento, se la fai) e l’accettazione delle Avvertenze d’uso;</li>
 <li>un promemoria che evita di contare due volte lo stesso giorno o mese nelle statistiche;</li>
 <li>una copia dell’app, per usarla anche senza rete.</li></ul>

@@ -57,6 +57,8 @@ for ic in man.get('icons', []):
         icons.append(dict(ic, src=name))
 man.update({'id': './', 'start_url': './', 'scope': './', 'icons': icons, 'lang': 'it', 'name': 'Ramometro',
             'description': 'Stima del rame recuperabile dai cavi elettrici e del margine teorico. Nessun dato personale.'})
+# 1.19.0 (6.52.0): «Condividi › Ramometro» su Android con l'app installata: il link dell'annuncio arriva in av_u / av_x / av_t (tools/av73.js)
+man['share_target'] = {'action': './', 'method': 'GET', 'params': {'title': 'av_t', 'text': 'av_x', 'url': 'av_u'}}
 json.dump(man, open(os.path.join(out, 'manifest.json'), 'w'), ensure_ascii=False, indent=1)
 s = s.replace(m.group(0), '<link rel="manifest" href="manifest.json">')
 
@@ -219,6 +221,15 @@ INS_P += [("Quando esce una versione nuova, in alto compare «È disponibile una
 WEB9 += [r9("È disponibile una versione nuova di Ramometro.", "A new version of Ramometro is available.", "Ghe xe na version nova de Ramometro.")]   # 1.13.1
 must("{g:'App',t:'Browser consigliati',", "{g:'App',t:'Installarla come app',k:'installa app icona schermata home android iphone ipad pc chrome edge safari samsung aggiungi versione nuova aggiorna',h:'" + ''.join('<p>' + x[0] + '</p>' for x in INS_P) + "'},{g:'App',t:'Browser consigliati',")
 WEB9 += [r9(*x) for x in INS_P] + [r9('<span class="gtt"><b>Installarla come app</b><small>App</small></span>', '<span class="gtt"><b>Installing it as an app</b><small>App</small></span>', '<span class="gtt"><b>Instałarla come app</b><small>App</small></span>')]
+# 1.19.0 (6.52.0): Guida «Annunci valutati», «Condividi › Ramometro» (solo web)
+AVW_P = [("<b>Dal telefono Android</b>, con Ramometro installata da Chrome: nell’annuncio tocca <b>Condividi</b> e scegli <b>Ramometro</b>. Si apre questa finestra con il link già scritto. Se non la vedi, cercala in fondo all’elenco delle app («Altro» o i tre puntini).",
+          "<b>On an Android phone</b>, with Ramometro installed from Chrome: in the listing tap <b>Share</b> and choose <b>Ramometro</b>. This window opens with the link already filled in. If you don’t see it, look at the end of the list of apps («More» or the three dots).",
+          "<b>Dal tełéfono Android</b>, co Ramometro instałà da Chrome: inte l’anunsio toca <b>Condividi</b> e sielji <b>Ramometro</b>. Se verxe sta fenestra col link xa scrito. Se no te ła vedi, sèrcheła in fondo a ła lista de łe app («Altro» o i tre pontini)."),
+         ("Se l’avevi installata prima di questa funzione, Android può metterci qualche giorno ad aggiungerla a Condividi. Per averla subito: <b>Esporta e recupera</b> › «Scarica un file», poi disinstalla l’app e installala di nuovo da Chrome. Su <b>iPhone</b> Ramometro non può comparire in Condividi: copia il link e tocca <b>Incolla</b>.",
+          "If you had installed it before this feature, Android may take a few days to add it to Share. To have it straight away: <b>Export and restore</b> › «Download a file», then uninstall the app and install it again from Chrome. On <b>iPhone</b> Ramometro cannot appear in Share: copy the link and tap <b>Paste</b>.",
+          "Se te ła ghevi instałà prima de sta funsion, Android el pol metarghe calche dì a zontarla a Condividi. Par averla sùbito: <b>Esporta e recupera</b> › «Scarica un file», dopo disinstała l’app e instàłeła da novo da Chrome. Su <b>iPhone</b> Ramometro no’l pol conparir in Condividi: copia el link e toca <b>Incoła</b>.")]
+must("e Ramometro non è collegato a Subito.</p>',a:'av'", "e Ramometro non è collegato a Subito.</p>" + ''.join('<p>' + x[0] + '</p>' for x in AVW_P) + "',a:'av'")
+WEB9 += [r9(*x) for x in AVW_P]
 # 6.45.0: Guida «Rese di riferimento» (solo web, la funzione c'è solo qui), prima di «Le mie rese»
 def n9(it, en, vec):   # le cifre diventano {0}, {1}… come nelle chiavi del dizionario dell'app
     def f(x):
@@ -278,7 +289,8 @@ self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!=='GET'||u.origin!==location.origin||/\\/admin[^/]*$/.test(u.pathname))return;
 const d=r.mode==='navigate'||/(\\/|\\.html|version\\.json)$/.test(u.pathname);
-e.respondWith(fetch(d?new Request(u.href,{cache:'no-cache',credentials:'same-origin'}):r).then(x=>{if(x.ok){const y=x.clone();caches.open(C).then(c=>c.put(r,y))}return x}).catch(()=>caches.match(r).then(x=>x||caches.match('index.html'))))});
+const q=/[?&]av_[utx]=/.test(u.search),h=q?u.origin+u.pathname:u.href,k=q?h:r; /* annuncio da Condividi: il link non va in rete */
+e.respondWith(fetch(d?new Request(h,{cache:'no-cache',credentials:'same-origin'}):r).then(x=>{if(x.ok){const y=x.clone();caches.open(C).then(c=>c.put(k,y))}return x}).catch(()=>caches.match(k).then(x=>x||caches.match('index.html'))))});
 """ % (ver, json.dumps(pre)))
 open(os.path.join(out, '.nojekyll'), 'w').write('')
 print('ok', out, len(s), 'byte · icone', [i['src'] for i in icons], '· font', len(glob.glob(os.path.join(out, 'fonts/*.woff2'))))

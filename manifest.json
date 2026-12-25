@@ -22,5 +22,14 @@
  "start_url": "./",
  "scope": "./",
  "lang": "it",
- "description": "Stima del rame recuperabile dai cavi elettrici e del margine teorico. Nessun dato personale."
+ "description": "Stima del rame recuperabile dai cavi elettrici e del margine teorico. Nessun dato personale.",
+ "share_target": {
+  "action": "./",
+  "method": "GET",
+  "params": {
+   "title": "av_t",
+   "text": "av_x",
+   "url": "av_u"
+  }
+ }
 }
